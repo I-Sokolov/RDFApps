@@ -10,7 +10,8 @@ static int PrintUsage()
     printf("This application checks IFC files against IDS specifications\n");
     printf("See https://github.com/buildingSMART/IDS/tree/master/Documentation\n");
     printf("Usage:\n");
-    printf("   IDSChecker  <IDS file path> <IFC file path> [-s] [-lN]\n");
+    printf("   IDSChecker <IFC file path> [<IDS file path>] [-s] [-lN]\n");
+    printf("       if IDS file path is not provided, the application gets it from the IFC file path by replacing the .ifc extension with .ids\n");
     printf("   IDSChecker  -d <path to folder with IDS and IFC files pairs> [-s] [-lN] [-f <filter>]\n");
     printf("      -s: stop on firts error\n");
     printf("      -l: output details level. 3 all, 2 warings, 1 errors\n");
@@ -41,7 +42,7 @@ static void CleanPath(std::string& path)
 
 int main(int argc, char* argv[])
 {
-    if (argc < 2) return PrintUsage();
+    if (argc < 1) return PrintUsage();
 
     // Parse cmd line
     //
@@ -57,13 +58,35 @@ int main(int argc, char* argv[])
     if (0 == strcmp(argv[1], "-d")) {
         if (argc < 3) return PrintUsage();
         dir = argv[2];
+        if (0!=_access(dir.c_str(), 0)) {
+            printf("\n\nFolder not found: %s\n\n", dir.c_str());
+            return PrintUsage();
+            }
         i = 3;
     }
     else {
-        if (argc < 3) return PrintUsage();
+        if (argc < 2) return PrintUsage();
+
+        ifcFile = argv[1];
+        i = 2;
+        
         idsFile = argv[1];
-        ifcFile = argv[2];
-        i = 3;
+        if (argc > 2 && argv[2][0] != '-') {
+            idsFile = argv[2];
+            i = 3;
+        }
+        else {
+            idsFile = idsFile.substr(0, idsFile.find_last_of('.')) + ".ids";
+        }
+        
+        if (0 != _access(idsFile.c_str(), 0)) {
+            printf("\n\nIDS file not found: %s\n\n", idsFile.c_str());
+            return PrintUsage();
+        }
+        if (0!=_access(ifcFile.c_str(), 0)) {
+            printf("\n\nIFC file not found: %s\n\n", ifcFile.c_str());
+            return PrintUsage();
+        }
     }
 
     CleanPath(dir);

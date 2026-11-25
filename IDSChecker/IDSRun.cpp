@@ -86,6 +86,11 @@ extern int IDSRun_dir(const char* folder, bool stopOnError, RDF::IDS::MsgLevel l
                     err += IDSRun(path, ifcpath, stopOnError, level);
                 }
             }
+
+            if (err && stopOnError) {
+                break;
+            }
+
         } while (FindNextFile(hFind, &ffd) != 0);
     }
 

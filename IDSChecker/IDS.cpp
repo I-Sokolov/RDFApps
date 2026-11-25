@@ -14,6 +14,13 @@
 #include "IDS.h"
 using namespace RDF::IDS;
 
+#include <regex>
+
+#include <climits>
+#include <cfloat>
+
+#include <cmath>
+#include <cstdlib>
 
 /// <summary>
 /// 
@@ -65,7 +72,7 @@ using namespace RDF::IDS;
             }
 
 #define END_CHILDREN \
-            else { ctx.LogMsg(MsgLevel::Warning, "Unknown child element <%s> in " __FUNCTION__, tag.c_str()); } } }
+            else { ctx.LogMsg(MsgLevel::Warning, "Unknown child element <%s> in %s", tag.c_str(), __FUNCTION__); } } }
 
 
 /// <summary>
@@ -299,7 +306,11 @@ private:
 /// </summary>
 static int StrICmp(const char* s1, const char* s2)
 {
+#ifdef _WINDOWS
     return _stricmp(s1, s2);
+#else
+    return strcasecmp(s1, s2);
+#endif
 }
 
 /// <summary>
@@ -362,7 +373,7 @@ static Cardinality GetCardinality(
         return Cardinality::Required;
     }
 
-    SdaiInteger max_ = MAXINT;
+    SdaiInteger max_ = INT_MAX;
     const char* max__ = nullptr;
     maxOccur.Get(&max__);
     if (*max__) {
@@ -1133,7 +1144,9 @@ static void splitString(const std::string& input, std::set<std::string>& result)
 /// </summary>
 bool Specification::SuitableIfcVersion(Context& ctx)
 {
-    //Each Specification may specify the IFC schema(s) that it applies to. This is purely for information purposes and a user may choose to audit the model with the specification and get a pass or fail result
+    //Each Specification may specify the IFC schema(s) that it applies to. 
+    //However this is purely for information purposes and a user may choose to audit the model with the specification and get a pass or fail result
+    //according https://github.com/buildingSMART/IDS/blob/development/Documentation/ImplementersDocumentation/TestCases/ids/pass-specification_version_is_purely_metadata_and_does_not_impact_pass_or_fail_result.ids
 
     if (!m_ifcVersionChecked) {
         m_ifcVersionChecked = true;
@@ -1148,13 +1161,13 @@ bool Specification::SuitableIfcVersion(Context& ctx)
             const char* ifcVersion = nullptr;
             switch (ctx.GetIfcVersion(&ifcVersion)) {
                 case Context::IfcVersion::Ifc2x3:
-                    match = all.find("IFC2x3") != all.end();
+                    match = all.find("IFC2X3") != all.end();
                     break;
                 case Context::IfcVersion::Ifc4:
                     match = all.find("IFC4") != all.end();
                     break;
                 case Context::IfcVersion::Ifc4x3:
-                    match = all.find("IFC4x3") != all.end();
+                    match = all.find("IFC4X3") != all.end();
                     break;
                 default:
                     assert(0);
@@ -1162,10 +1175,10 @@ bool Specification::SuitableIfcVersion(Context& ctx)
             }
 
             if (!match) {
-                ctx.LogMsg(MsgLevel::Warning, "Specification is intended for %s but model has version %s", m_ifcVersion.c_str(), ifcVersion);
+                ctx.LogMsg(MsgLevel::Warning, "Specification is intended for %s but model has version %s (note, this is purely for information purposes and a user may choose to audit the model with the specification and get a pass or fail result) )", m_ifcVersion.c_str(), ifcVersion);
             }
         }
-    }
+    }   
 
     return true;
 }
@@ -2574,7 +2587,7 @@ bool FacetProperty::MatchValue(SdaiADB adbValue, SdaiInstance unit, Context& ctx
         return false;
     }
 
-    enum_express_attr_type  attrType = enum_express_attr_type::__NONE;
+    enum_express_data_type  attrType = enum_express_data_type::__NONE;
 
     auto ifcType = sdaiGetADBTypePath(adbValue, 0);
 
@@ -2590,8 +2603,8 @@ bool FacetProperty::MatchValue(SdaiADB adbValue, SdaiInstance unit, Context& ctx
     }
 
     switch (attrType) {
-        case enum_express_attr_type::__BINARY:
-        case enum_express_attr_type::__BINARY_32:
+        case enum_express_data_type::__BINARY:
+        case enum_express_data_type::__BINARY_32:
         {
             assert(!"to test");
             const char* value = nullptr;
@@ -2600,7 +2613,7 @@ bool FacetProperty::MatchValue(SdaiADB adbValue, SdaiInstance unit, Context& ctx
             else
                 return false;
         }
-        case enum_express_attr_type::__STRING:
+        case enum_express_data_type::__STRING:
         {
             const wchar_t* value = nullptr;
             if (sdaiGetADBValue(adbValue, sdaiUNICODE, &value) && value && *value)
@@ -2608,7 +2621,7 @@ bool FacetProperty::MatchValue(SdaiADB adbValue, SdaiInstance unit, Context& ctx
             else
                 return false;
         }
-        case enum_express_attr_type::__ENUMERATION:
+        case enum_express_data_type::__ENUMERATION:
         {
             assert(!"to test");
             const char* value = nullptr;
@@ -2617,7 +2630,7 @@ bool FacetProperty::MatchValue(SdaiADB adbValue, SdaiInstance unit, Context& ctx
             else
                 return false;
         }
-        case enum_express_attr_type::__BOOLEAN:
+        case enum_express_data_type::__BOOLEAN:
         {
             bool match = false;
             bool value = false;
@@ -2626,7 +2639,7 @@ bool FacetProperty::MatchValue(SdaiADB adbValue, SdaiInstance unit, Context& ctx
             }
             return match;
         }
-        case enum_express_attr_type::__INTEGER:
+        case enum_express_data_type::__INTEGER:
         {
             SdaiInteger value = 0;
             if (sdaiGetADBValue(adbValue, sdaiINTEGER, &value))
@@ -2634,7 +2647,7 @@ bool FacetProperty::MatchValue(SdaiADB adbValue, SdaiInstance unit, Context& ctx
             else
                 return false;
         }
-        case enum_express_attr_type::__LOGICAL:
+        case enum_express_data_type::__LOGICAL:
         {
             assert(!"to test");
             bool match = false;
@@ -2656,8 +2669,8 @@ bool FacetProperty::MatchValue(SdaiADB adbValue, SdaiInstance unit, Context& ctx
             }
             return match;
         }
-        case enum_express_attr_type::__NUMBER:
-        case enum_express_attr_type::__REAL:
+        case enum_express_data_type::__NUMBER:
+        case enum_express_data_type::__REAL:
         {
             double value = 0;
             if (sdaiGetADBValue(adbValue, sdaiREAL, &value))
@@ -3014,7 +3027,7 @@ void MultiTypeValueCache::Get(SdaiInteger* pval)
         m_iVal = strtol(m_strVal.c_str(), &end, 10);
 
         if (!end || *end) {
-            m_iVal = MAXLONG;
+            m_iVal = LONG_MAX;
         }
     }
     

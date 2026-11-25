@@ -12,10 +12,8 @@
 #define __RDF_LTD__IFCENGINE_H
 
 
-#include	"engdef.h"
+#include	"engine.h"
 
-#include	<assert.h>
-#include	<string.h>
 
 #if !defined _WINDOWS
 #include	<stdint.h>
@@ -103,6 +101,8 @@ typedef	int_t			SdaiAggrIndex;
 typedef	void			* SdaiAttr;
 typedef	void			* SchemaAggr;
 
+typedef	SdaiModel		MultiThreadOwlModelWrapper;
+
 typedef	uint64_t		ExpressID;
 
 typedef	void			* ValidationResults;
@@ -159,7 +159,7 @@ enum class enum_express_declaration : unsigned char
 	__WHERE_RULE				= 8
 };
 
-enum class enum_express_attr_type : unsigned char
+enum class enum_express_data_type : unsigned char
 {
 	__NONE						= 0,					//	attribute type is unknown here but it may be defined by referenced domain entity
 	__BINARY					= 1,
@@ -202,7 +202,7 @@ enum class enum_validation_type : uint64_t
 	__ABSTRACT_ENTITY			= 1 << 11,  			//	abstract entity should not instantiate
 	__WHERE_RULE				= 1 << 12,  			//	where-rule check
 	__UNIQUE_RULE				= 1 << 13,				//	unique-rule check
-	__STAR_USAGE				= 1 << 14,  			//	* is used only for derived arguments
+	__STAR_USAGE				= 1 << 14,  			//	* must be used for and only for derived attributes
 	__CALL_ARGUMENT				= 1 << 15,  			//	validateModel/validateInstance function argument should be model/instance
 	__INVALID_TEXT_LITERAL		= 1 << 16,				//	invalid text literal string
 	__INTERNAL_ERROR			= UINT64_C(1) << 63   	//	unspecified error
@@ -220,7 +220,7 @@ enum class enum_validation_status : unsigned char
 	typedef unsigned char bool;
 	typedef unsigned char enum_string_encoding;
 	typedef unsigned char enum_express_declaration;
-	typedef unsigned char enum_express_attr_type;
+	typedef unsigned char enum_express_data_type;
 	typedef unsigned char enum_express_aggr;
 	typedef uint64_t	  enum_validation_type;
 	typedef unsigned char enum_validation_status;
@@ -236,7 +236,7 @@ enum class enum_validation_status : unsigned char
 #endif
 
 //
-//		SetSPFFHeader                                           (https://rdf.bg/ifcdoc/CP64/SetSPFFHeader.html)
+//		SetSPFFHeader                                           (https://rdf.bg/ifcdoc/index.html?topic=SetSPFFHeader&lang=CP64)
 //				SdaiModel				model								IN
 //				const char				* description						IN
 //				const char				* implementationLevel				IN
@@ -253,19 +253,19 @@ enum class enum_validation_status : unsigned char
 //
 //	This call is an aggregate of several SetSPFFHeaderItem calls. In several cases the header can be set easily with this call. In case an argument is zero, this argument will not be updated, i.e. it will not be filled with 0.
 //
-void			DECL STDC	SetSPFFHeader(
-									SdaiModel				model,
-									const char				* description,
-									const char				* implementationLevel,
-									const char				* name,
-									const char				* timeStamp,
-									const char				* author,
-									const char				* organization,
-									const char				* preprocessorVersion,
-									const char				* originatingSystem,
-									const char				* authorization,
-									const char				* fileSchema
-								);
+void						DECL STDC	SetSPFFHeader(
+												SdaiModel				model,
+												const char				* description,
+												const char				* implementationLevel,
+												const char				* name,
+												const char				* timeStamp,
+												const char				* author,
+												const char				* organization,
+												const char				* preprocessorVersion,
+												const char				* originatingSystem,
+												const char				* authorization,
+												const char				* fileSchema
+											);
 
 #ifdef __cplusplus
 	}
@@ -307,7 +307,7 @@ static	inline	void	SetSPFFHeader(
 #endif
 
 //
-//		SetSPFFHeaderItem                                       (https://rdf.bg/ifcdoc/CP64/SetSPFFHeaderItem.html)
+//		SetSPFFHeaderItem                                       (https://rdf.bg/ifcdoc/index.html?topic=SetSPFFHeaderItem&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					itemIndex							IN
 //				int_t					itemSubIndex						IN
@@ -318,13 +318,13 @@ static	inline	void	SetSPFFHeader(
 //
 //	This call can be used to write a specific header item, the source code example is larger to show and explain how this call can be used.
 //
-int_t			DECL STDC	SetSPFFHeaderItem(
-									SdaiModel				model,
-									int_t					itemIndex,
-									int_t					itemSubIndex,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+int_t						DECL STDC	SetSPFFHeaderItem(
+												SdaiModel				model,
+												int_t					itemIndex,
+												int_t					itemSubIndex,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -411,7 +411,7 @@ static	inline	int_t	SetSPFFHeaderItem(
 #endif
 
 //
-//		GetSPFFHeaderItem                                       (https://rdf.bg/ifcdoc/CP64/GetSPFFHeaderItem.html)
+//		GetSPFFHeaderItem                                       (https://rdf.bg/ifcdoc/index.html?topic=GetSPFFHeaderItem&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					itemIndex							IN
 //				int_t					itemSubIndex						IN
@@ -422,13 +422,13 @@ static	inline	int_t	SetSPFFHeaderItem(
 //
 //	This call can be used to read a specific header item, the source code example is larger to show and explain how this call can be used.
 //
-int_t			DECL STDC	GetSPFFHeaderItem(
-									SdaiModel				model,
-									int_t					itemIndex,
-									int_t					itemSubIndex,
-									SdaiPrimitiveType		valueType,
-									const void				** value
-								);
+int_t						DECL STDC	GetSPFFHeaderItem(
+												SdaiModel				model,
+												int_t					itemIndex,
+												int_t					itemSubIndex,
+												SdaiPrimitiveType		valueType,
+												const void				** value
+											);
 
 #ifdef __cplusplus
 	}
@@ -515,7 +515,7 @@ static	inline	int_t	GetSPFFHeaderItem(
 #endif
 
 //
-//		GetDateTime                                             (https://rdf.bg/ifcdoc/CP64/GetDateTime.html)
+//		GetDateTime                                             (https://rdf.bg/ifcdoc/index.html?topic=GetDateTime&lang=CP64)
 //				SdaiModel				model								IN
 //				const char				** dateTimeStamp					IN / OUT
 //
@@ -523,10 +523,10 @@ static	inline	int_t	GetSPFFHeaderItem(
 //
 //	Returns an current date and time according to ISO 8601 without time zone, i.e. formatted as '2099-12-31T23:59:59'.
 //
-const char		DECL * STDC	GetDateTime(
-									SdaiModel				model,
-									const char				** dateTimeStamp
-								);
+const char					DECL * STDC	GetDateTime(
+												SdaiModel				model,
+												const char				** dateTimeStamp
+											);
 
 #ifdef __cplusplus
 	}
@@ -562,16 +562,51 @@ static	inline	const char	* GetDateTime(
 #endif
 
 //
-//		GetLibraryIdentifier                                    (https://rdf.bg/ifcdoc/CP64/GetLibraryIdentifier.html)
+//		GetDateTimeW                                            (https://rdf.bg/ifcdoc/index.html?topic=GetDateTimeW&lang=CP64)
+//				SdaiModel				model								IN
+//				const wchar_t			** dateTimeStamp					IN / OUT
+//
+//				const wchar_t			* returns							OUT
+//
+//	Returns an current date and time according to ISO 8601 without time zone, i.e. formatted as '2099-12-31T23:59:59'.
+//
+const wchar_t				DECL * STDC	GetDateTimeW(
+												SdaiModel				model,
+												const wchar_t			** dateTimeStamp
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	const wchar_t	* GetDateTimeW(
+										SdaiModel				model,
+										wchar_t					** dateTimeStamp
+									)
+{
+	return	GetDateTimeW(
+					model,
+					(const wchar_t**) dateTimeStamp
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		GetLibraryIdentifier                                    (https://rdf.bg/ifcdoc/index.html?topic=GetLibraryIdentifier&lang=CP64)
 //				const char				** libraryIdentifier				IN / OUT
 //
 //				const char				* returns							OUT
 //
 //	Returns an identifier for the current instance of this library including date stamp and revision number.
 //
-const char		DECL * STDC	GetLibraryIdentifier(
-									const char				** libraryIdentifier
-								);
+const char					DECL * STDC	GetLibraryIdentifier(
+												const char				** libraryIdentifier
+											);
 
 #ifdef __cplusplus
 	}
@@ -603,7 +638,38 @@ static	inline	const char	* GetLibraryIdentifier(
 #endif
 
 //
-//		GetSchemaName                                           (https://rdf.bg/ifcdoc/CP64/GetSchemaName.html)
+//		GetLibraryIdentifierW                                   (https://rdf.bg/ifcdoc/index.html?topic=GetLibraryIdentifierW&lang=CP64)
+//				const wchar_t			** libraryIdentifier				IN / OUT
+//
+//				const wchar_t			* returns							OUT
+//
+//	Returns an identifier for the current instance of this library including date stamp and revision number.
+//
+const wchar_t				DECL * STDC	GetLibraryIdentifierW(
+												const wchar_t			** libraryIdentifier
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	const wchar_t	* GetLibraryIdentifierW(
+										wchar_t					** libraryIdentifier
+									)
+{
+	return	GetLibraryIdentifierW(
+					(const wchar_t**) libraryIdentifier
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		GetSchemaName                                           (https://rdf.bg/ifcdoc/index.html?topic=GetSchemaName&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				* schemaName						IN / OUT
 //
@@ -611,10 +677,10 @@ static	inline	const char	* GetLibraryIdentifier(
 //
 //	Returns the value as defined by SCHEMA in the loaded EXPRESS schema.
 //
-SdaiString		DECL STDC	GetSchemaName(
-									SdaiModel				model,
-									SdaiString				* schemaName
-								);
+SdaiString					DECL STDC	GetSchemaName(
+												SdaiModel				model,
+												SdaiString				* schemaName
+											);
 
 #ifdef __cplusplus
 	}
@@ -650,7 +716,42 @@ static	inline	SdaiString	GetSchemaName(
 #endif
 
 //
-//		engiSetMappingSupport                                   (https://rdf.bg/ifcdoc/CP64/engiSetMappingSupport.html)
+//		GetSchemaNameW                                          (https://rdf.bg/ifcdoc/index.html?topic=GetSchemaNameW&lang=CP64)
+//				SdaiModel				model								IN
+//				const wchar_t			** schemaName						IN / OUT
+//
+//				const wchar_t			* returns							OUT
+//
+//	Returns the value as defined by SCHEMA in the loaded EXPRESS schema.
+//
+const wchar_t				DECL * STDC	GetSchemaNameW(
+												SdaiModel				model,
+												const wchar_t			** schemaName
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	const wchar_t	* GetSchemaNameW(
+										SdaiModel				model,
+										wchar_t					** schemaName
+									)
+{
+	return	GetSchemaNameW(
+					model,
+					(const wchar_t**) schemaName
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		engiSetMappingSupport                                   (https://rdf.bg/ifcdoc/index.html?topic=engiSetMappingSupport&lang=CP64)
 //				SdaiEntity				entity								IN
 //				bool					enable								IN
 //
@@ -658,29 +759,29 @@ static	inline	SdaiString	GetSchemaName(
 //
 //	...
 //
-bool			DECL STDC	engiSetMappingSupport(
-									SdaiEntity				entity,
-									bool					enable
-								);
+bool						DECL STDC	engiSetMappingSupport(
+												SdaiEntity				entity,
+												bool					enable
+											);
 
 //
-//		engiGetMappingSupport                                   (https://rdf.bg/ifcdoc/CP64/engiGetMappingSupport.html)
+//		engiGetMappingSupport                                   (https://rdf.bg/ifcdoc/index.html?topic=engiGetMappingSupport&lang=CP64)
 //				SdaiEntity				entity								IN
 //
 //				bool					returns								OUT
 //
 //	...
 //
-bool			DECL STDC	engiGetMappingSupport(
-									SdaiEntity				entity
-								);
+bool						DECL STDC	engiGetMappingSupport(
+												SdaiEntity				entity
+											);
 
 //
 //  File IO API Calls
 //
 
 //
-//		sdaiCreateModelBN                                       (https://rdf.bg/ifcdoc/CP64/sdaiCreateModelBN.html)
+//		sdaiCreateModelBN                                       (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateModelBN&lang=CP64)
 //				SdaiRep					repository							IN
 //				SdaiString				fileName							IN
 //				SdaiString				schemaName							IN
@@ -691,11 +792,11 @@ bool			DECL STDC	engiGetMappingSupport(
 //	Attributes repository and fileName will be ignored, they are their because of backward compatibility.
 //	A handle to the model will be returned, or 0 in case something went wrong.
 //
-SdaiModel		DECL STDC	sdaiCreateModelBN(
-									SdaiRep					repository,
-									SdaiString				fileName,
-									SdaiString				schemaName
-								);
+SdaiModel					DECL STDC	sdaiCreateModelBN(
+												SdaiRep					repository,
+												SdaiString				fileName,
+												SdaiString				schemaName
+											);
 
 #ifdef __cplusplus
 	}
@@ -784,7 +885,7 @@ static	inline	SdaiModel	sdaiCreateModelBN(
 #endif
 
 //
-//		sdaiCreateModelBNUnicode                                (https://rdf.bg/ifcdoc/CP64/sdaiCreateModelBNUnicode.html)
+//		sdaiCreateModelBNUnicode                                (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateModelBNUnicode&lang=CP64)
 //				SdaiRep					repository							IN
 //				const wchar_t			* fileName							IN
 //				const wchar_t			* schemaName						IN
@@ -795,11 +896,11 @@ static	inline	SdaiModel	sdaiCreateModelBN(
 //	Attributes repository and fileName will be ignored, they are their because of backward compatibility.
 //	A handle to the model will be returned, or 0 in case something went wrong.
 //
-SdaiModel		DECL STDC	sdaiCreateModelBNUnicode(
-									SdaiRep					repository,
-									const wchar_t			* fileName,
-									const wchar_t			* schemaName
-								);
+SdaiModel					DECL STDC	sdaiCreateModelBNUnicode(
+												SdaiRep					repository,
+												const wchar_t			* fileName,
+												const wchar_t			* schemaName
+											);
 
 #ifdef __cplusplus
 	}
@@ -888,7 +989,7 @@ static	inline	SdaiModel	sdaiCreateModelBNUnicode(
 #endif
 
 //
-//		sdaiOpenModelBN                                         (https://rdf.bg/ifcdoc/CP64/sdaiOpenModelBN.html)
+//		sdaiOpenModelBN                                         (https://rdf.bg/ifcdoc/index.html?topic=sdaiOpenModelBN&lang=CP64)
 //				SdaiRep					repository							IN
 //				SdaiString				fileName							IN
 //				SdaiString				schemaName							IN
@@ -899,11 +1000,11 @@ static	inline	SdaiModel	sdaiCreateModelBNUnicode(
 //	Attribute repository will be ignored, they are their because of backward compatibility.
 //	A handle to the model will be returned, or 0 in case something went wrong.
 //
-SdaiModel		DECL STDC	sdaiOpenModelBN(
-									SdaiRep					repository,
-									SdaiString				fileName,
-									SdaiString				schemaName
-								);
+SdaiModel					DECL STDC	sdaiOpenModelBN(
+												SdaiRep					repository,
+												SdaiString				fileName,
+												SdaiString				schemaName
+											);
 
 #ifdef __cplusplus
 	}
@@ -929,7 +1030,7 @@ static	inline	SdaiModel	sdaiOpenModelBN(
 #endif
 
 //
-//		sdaiOpenModelBNUnicode                                  (https://rdf.bg/ifcdoc/CP64/sdaiOpenModelBNUnicode.html)
+//		sdaiOpenModelBNUnicode                                  (https://rdf.bg/ifcdoc/index.html?topic=sdaiOpenModelBNUnicode&lang=CP64)
 //				SdaiRep					repository							IN
 //				const wchar_t			* fileName							IN
 //				const wchar_t			* schemaName						IN
@@ -940,11 +1041,11 @@ static	inline	SdaiModel	sdaiOpenModelBN(
 //	Attribute repository will be ignored, they are their because of backward compatibility.
 //	A handle to the model will be returned, or 0 in case something went wrong.
 //
-SdaiModel		DECL STDC	sdaiOpenModelBNUnicode(
-									SdaiRep					repository,
-									const wchar_t			* fileName,
-									const wchar_t			* schemaName
-								);
+SdaiModel					DECL STDC	sdaiOpenModelBNUnicode(
+												SdaiRep					repository,
+												const wchar_t			* fileName,
+												const wchar_t			* schemaName
+											);
 
 #ifdef __cplusplus
 	}
@@ -970,7 +1071,7 @@ static	inline	SdaiModel	sdaiOpenModelBNUnicode(
 #endif
 
 //
-//		engiOpenModelByStream                                   (https://rdf.bg/ifcdoc/CP64/engiOpenModelByStream.html)
+//		engiOpenModelByStream                                   (https://rdf.bg/ifcdoc/index.html?topic=engiOpenModelByStream&lang=CP64)
 //				SdaiRep					repository							IN
 //				const void				* callback							IN
 //				SdaiString				schemaName							IN
@@ -981,11 +1082,11 @@ static	inline	SdaiModel	sdaiOpenModelBNUnicode(
 //	Attribute repository will be ignored, they are their because of backward compatibility.
 //	A handle to the model will be returned, or 0 in case something went wrong.
 //
-SdaiModel		DECL STDC	engiOpenModelByStream(
-									SdaiRep					repository,
-									const void				* callback,
-									SdaiString				schemaName
-								);
+SdaiModel					DECL STDC	engiOpenModelByStream(
+												SdaiRep					repository,
+												const void				* callback,
+												SdaiString				schemaName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1011,7 +1112,7 @@ static	inline	SdaiModel	engiOpenModelByStream(
 #endif
 
 //
-//		engiOpenModelByArray                                    (https://rdf.bg/ifcdoc/CP64/engiOpenModelByArray.html)
+//		engiOpenModelByArray                                    (https://rdf.bg/ifcdoc/index.html?topic=engiOpenModelByArray&lang=CP64)
 //				SdaiRep					repository							IN
 //				const unsigned char		* content							IN
 //				int_t					size								IN
@@ -1023,12 +1124,12 @@ static	inline	SdaiModel	engiOpenModelByStream(
 //	Attribute repository will be ignored, they are their because of backward compatibility.
 //	A handle to the model will be returned, or 0 in case something went wrong.
 //
-SdaiModel		DECL STDC	engiOpenModelByArray(
-									SdaiRep					repository,
-									const unsigned char		* content,
-									int_t					size,
-									SdaiString				schemaName
-								);
+SdaiModel					DECL STDC	engiOpenModelByArray(
+												SdaiRep					repository,
+												const unsigned char		* content,
+												int_t					size,
+												SdaiString				schemaName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1072,18 +1173,22 @@ static	inline	SdaiModel	engiOpenModelByArray(
 #endif
 
 //
-//		sdaiSaveModelBN                                         (https://rdf.bg/ifcdoc/CP64/sdaiSaveModelBN.html)
+//		sdaiSaveModelBN                                         (https://rdf.bg/ifcdoc/index.html?topic=sdaiSaveModelBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				fileName							IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model (char file name).
 //
-void			DECL STDC	sdaiSaveModelBN(
-									SdaiModel				model,
-									SdaiString				fileName
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	sdaiSaveModelBN(
+												SdaiModel				model,
+												SdaiString				fileName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1091,7 +1196,7 @@ void			DECL STDC	sdaiSaveModelBN(
 
 //
 //
-static	inline	void	sdaiSaveModelBN(
+static	inline	int_t	sdaiSaveModelBN(
 								SdaiModel				model,
 								char					* fileName
 							)
@@ -1107,18 +1212,22 @@ static	inline	void	sdaiSaveModelBN(
 #endif
 
 //
-//		sdaiSaveModelBNUnicode                                  (https://rdf.bg/ifcdoc/CP64/sdaiSaveModelBNUnicode.html)
+//		sdaiSaveModelBNUnicode                                  (https://rdf.bg/ifcdoc/index.html?topic=sdaiSaveModelBNUnicode&lang=CP64)
 //				SdaiModel				model								IN
 //				const wchar_t			* fileName							IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model (wchar, i.e. Unicode file name).
 //
-void			DECL STDC	sdaiSaveModelBNUnicode(
-									SdaiModel				model,
-									const wchar_t			* fileName
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	sdaiSaveModelBNUnicode(
+												SdaiModel				model,
+												const wchar_t			* fileName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1126,7 +1235,7 @@ void			DECL STDC	sdaiSaveModelBNUnicode(
 
 //
 //
-static	inline	void	sdaiSaveModelBNUnicode(
+static	inline	int_t	sdaiSaveModelBNUnicode(
 								SdaiModel				model,
 								wchar_t					* fileName
 							)
@@ -1142,50 +1251,62 @@ static	inline	void	sdaiSaveModelBNUnicode(
 #endif
 
 //
-//		engiSaveModelByStream                                   (https://rdf.bg/ifcdoc/CP64/engiSaveModelByStream.html)
+//		engiSaveModelByStream                                   (https://rdf.bg/ifcdoc/index.html?topic=engiSaveModelByStream&lang=CP64)
 //				SdaiModel				model								IN
 //				const void				* callback							IN
 //				int_t					size								IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model as a stream.
 //
-void			DECL STDC	engiSaveModelByStream(
-									SdaiModel				model,
-									const void				* callback,
-									int_t					size
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - callback function not recognized
+//
+int_t						DECL STDC	engiSaveModelByStream(
+												SdaiModel				model,
+												const void				* callback,
+												int_t					size
+											);
 
 //
-//		engiSaveModelByArray                                    (https://rdf.bg/ifcdoc/CP64/engiSaveModelByArray.html)
+//		engiSaveModelByArray                                    (https://rdf.bg/ifcdoc/index.html?topic=engiSaveModelByArray&lang=CP64)
 //				SdaiModel				model								IN
 //				unsigned char			* content							IN / OUT
 //				int_t					* size								IN / OUT
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model as an array.
 //
-void			DECL STDC	engiSaveModelByArray(
-									SdaiModel				model,
-									unsigned char			* content,
-									int_t					* size
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - content or size could not be set
+//
+int_t						DECL STDC	engiSaveModelByArray(
+												SdaiModel				model,
+												unsigned char			* content,
+												int_t					* size
+											);
 
 //
-//		sdaiSaveModelAsXmlBN                                    (https://rdf.bg/ifcdoc/CP64/sdaiSaveModelAsXmlBN.html)
+//		sdaiSaveModelAsXmlBN                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiSaveModelAsXmlBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				fileName							IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model as XML according to IFC2x3's way of XML serialization (char file name).
 //
-void			DECL STDC	sdaiSaveModelAsXmlBN(
-									SdaiModel				model,
-									SdaiString				fileName
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	sdaiSaveModelAsXmlBN(
+												SdaiModel				model,
+												SdaiString				fileName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1193,7 +1314,7 @@ void			DECL STDC	sdaiSaveModelAsXmlBN(
 
 //
 //
-static	inline	void	sdaiSaveModelAsXmlBN(
+static	inline	int_t	sdaiSaveModelAsXmlBN(
 								SdaiModel				model,
 								char					* fileName
 							)
@@ -1209,18 +1330,22 @@ static	inline	void	sdaiSaveModelAsXmlBN(
 #endif
 
 //
-//		sdaiSaveModelAsXmlBNUnicode                             (https://rdf.bg/ifcdoc/CP64/sdaiSaveModelAsXmlBNUnicode.html)
+//		sdaiSaveModelAsXmlBNUnicode                             (https://rdf.bg/ifcdoc/index.html?topic=sdaiSaveModelAsXmlBNUnicode&lang=CP64)
 //				SdaiModel				model								IN
 //				const wchar_t			* fileName							IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model as XML according to IFC2x3's way of XML serialization (wchar, i.e. Unicode file name).
 //
-void			DECL STDC	sdaiSaveModelAsXmlBNUnicode(
-									SdaiModel				model,
-									const wchar_t			* fileName
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	sdaiSaveModelAsXmlBNUnicode(
+												SdaiModel				model,
+												const wchar_t			* fileName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1228,7 +1353,7 @@ void			DECL STDC	sdaiSaveModelAsXmlBNUnicode(
 
 //
 //
-static	inline	void	sdaiSaveModelAsXmlBNUnicode(
+static	inline	int_t	sdaiSaveModelAsXmlBNUnicode(
 								SdaiModel				model,
 								wchar_t					* fileName
 							)
@@ -1244,18 +1369,22 @@ static	inline	void	sdaiSaveModelAsXmlBNUnicode(
 #endif
 
 //
-//		sdaiSaveModelAsSimpleXmlBN                              (https://rdf.bg/ifcdoc/CP64/sdaiSaveModelAsSimpleXmlBN.html)
+//		sdaiSaveModelAsSimpleXmlBN                              (https://rdf.bg/ifcdoc/index.html?topic=sdaiSaveModelAsSimpleXmlBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				fileName							IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model as XML according to IFC4's way of XML serialization (char file name).
 //
-void			DECL STDC	sdaiSaveModelAsSimpleXmlBN(
-									SdaiModel				model,
-									SdaiString				fileName
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	sdaiSaveModelAsSimpleXmlBN(
+												SdaiModel				model,
+												SdaiString				fileName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1263,7 +1392,7 @@ void			DECL STDC	sdaiSaveModelAsSimpleXmlBN(
 
 //
 //
-static	inline	void	sdaiSaveModelAsSimpleXmlBN(
+static	inline	int_t	sdaiSaveModelAsSimpleXmlBN(
 								SdaiModel				model,
 								char					* fileName
 							)
@@ -1279,18 +1408,22 @@ static	inline	void	sdaiSaveModelAsSimpleXmlBN(
 #endif
 
 //
-//		sdaiSaveModelAsSimpleXmlBNUnicode                       (https://rdf.bg/ifcdoc/CP64/sdaiSaveModelAsSimpleXmlBNUnicode.html)
+//		sdaiSaveModelAsSimpleXmlBNUnicode                       (https://rdf.bg/ifcdoc/index.html?topic=sdaiSaveModelAsSimpleXmlBNUnicode&lang=CP64)
 //				SdaiModel				model								IN
 //				const wchar_t			* fileName							IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model as XML according to IFC4's way of XML serialization (wchar, i.e. Unicode file name).
 //
-void			DECL STDC	sdaiSaveModelAsSimpleXmlBNUnicode(
-									SdaiModel				model,
-									const wchar_t			* fileName
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	sdaiSaveModelAsSimpleXmlBNUnicode(
+												SdaiModel				model,
+												const wchar_t			* fileName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1298,7 +1431,7 @@ void			DECL STDC	sdaiSaveModelAsSimpleXmlBNUnicode(
 
 //
 //
-static	inline	void	sdaiSaveModelAsSimpleXmlBNUnicode(
+static	inline	int_t	sdaiSaveModelAsSimpleXmlBNUnicode(
 								SdaiModel				model,
 								wchar_t					* fileName
 							)
@@ -1314,18 +1447,22 @@ static	inline	void	sdaiSaveModelAsSimpleXmlBNUnicode(
 #endif
 
 //
-//		sdaiSaveModelAsJsonBN                                   (https://rdf.bg/ifcdoc/CP64/sdaiSaveModelAsJsonBN.html)
+//		sdaiSaveModelAsJsonBN                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiSaveModelAsJsonBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				fileName							IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model as JSON according to IFC4's way of JSON serialization (char file name).
 //
-void			DECL STDC	sdaiSaveModelAsJsonBN(
-									SdaiModel				model,
-									SdaiString				fileName
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	sdaiSaveModelAsJsonBN(
+												SdaiModel				model,
+												SdaiString				fileName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1333,7 +1470,7 @@ void			DECL STDC	sdaiSaveModelAsJsonBN(
 
 //
 //
-static	inline	void	sdaiSaveModelAsJsonBN(
+static	inline	int_t	sdaiSaveModelAsJsonBN(
 								SdaiModel				model,
 								char					* fileName
 							)
@@ -1349,18 +1486,22 @@ static	inline	void	sdaiSaveModelAsJsonBN(
 #endif
 
 //
-//		sdaiSaveModelAsJsonBNUnicode                            (https://rdf.bg/ifcdoc/CP64/sdaiSaveModelAsJsonBNUnicode.html)
+//		sdaiSaveModelAsJsonBNUnicode                            (https://rdf.bg/ifcdoc/index.html?topic=sdaiSaveModelAsJsonBNUnicode&lang=CP64)
 //				SdaiModel				model								IN
 //				const wchar_t			* fileName							IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function saves the model as JSON according to IFC4's way of JSON serialization (wchar, i.e. Unicode file name).
 //
-void			DECL STDC	sdaiSaveModelAsJsonBNUnicode(
-									SdaiModel				model,
-									const wchar_t			* fileName
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	sdaiSaveModelAsJsonBNUnicode(
+												SdaiModel				model,
+												const wchar_t			* fileName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1368,7 +1509,7 @@ void			DECL STDC	sdaiSaveModelAsJsonBNUnicode(
 
 //
 //
-static	inline	void	sdaiSaveModelAsJsonBNUnicode(
+static	inline	int_t	sdaiSaveModelAsJsonBNUnicode(
 								SdaiModel				model,
 								wchar_t					* fileName
 							)
@@ -1384,18 +1525,22 @@ static	inline	void	sdaiSaveModelAsJsonBNUnicode(
 #endif
 
 //
-//		engiSaveSchemaBN                                        (https://rdf.bg/ifcdoc/CP64/engiSaveSchemaBN.html)
+//		engiSaveSchemaBN                                        (https://rdf.bg/ifcdoc/index.html?topic=engiSaveSchemaBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				filePath							IN
 //
-//				bool					returns								OUT
+//				int_t					returns								OUT
 //
 //	This function saves the schema.
 //
-bool			DECL STDC	engiSaveSchemaBN(
-									SdaiModel				model,
-									SdaiString				filePath
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	engiSaveSchemaBN(
+												SdaiModel				model,
+												SdaiString				filePath
+											);
 
 #ifdef __cplusplus
 	}
@@ -1403,7 +1548,7 @@ bool			DECL STDC	engiSaveSchemaBN(
 
 //
 //
-static	inline	bool	engiSaveSchemaBN(
+static	inline	int_t	engiSaveSchemaBN(
 								SdaiModel				model,
 								char					* filePath
 							)
@@ -1419,18 +1564,22 @@ static	inline	bool	engiSaveSchemaBN(
 #endif
 
 //
-//		engiSaveSchemaBNUnicode                                 (https://rdf.bg/ifcdoc/CP64/engiSaveSchemaBNUnicode.html)
+//		engiSaveSchemaBNUnicode                                 (https://rdf.bg/ifcdoc/index.html?topic=engiSaveSchemaBNUnicode&lang=CP64)
 //				SdaiModel				model								IN
 //				const wchar_t			* filePath							IN
 //
-//				bool					returns								OUT
+//				int_t					returns								OUT
 //
 //	This function saves the schema (wchar, i.e. Unicode file name).
 //
-bool			DECL STDC	engiSaveSchemaBNUnicode(
-									SdaiModel				model,
-									const wchar_t			* filePath
-								);
+//	If save operation finished succesfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//		2 - file at path location cannot be created/overwritten
+//
+int_t						DECL STDC	engiSaveSchemaBNUnicode(
+												SdaiModel				model,
+												const wchar_t			* filePath
+											);
 
 #ifdef __cplusplus
 	}
@@ -1438,7 +1587,7 @@ bool			DECL STDC	engiSaveSchemaBNUnicode(
 
 //
 //
-static	inline	bool	engiSaveSchemaBNUnicode(
+static	inline	int_t	engiSaveSchemaBNUnicode(
 								SdaiModel				model,
 								wchar_t					* filePath
 							)
@@ -1454,22 +1603,25 @@ static	inline	bool	engiSaveSchemaBNUnicode(
 #endif
 
 //
-//		sdaiCloseModel                                          (https://rdf.bg/ifcdoc/CP64/sdaiCloseModel.html)
+//		sdaiCloseModel                                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiCloseModel&lang=CP64)
 //				SdaiModel				model								IN
 //
-//				void					returns
+//				int_t					returns								OUT
 //
 //	This function closes the model. After this call no instance handles will be available including all
 //	handles referencing the geometry of this specific file, in default compilation the model itself will
 //	be known in the kernel, however known to be disabled. Calls containing the model reference will be
 //	protected from crashing when called.
 //
-void			DECL STDC	sdaiCloseModel(
-									SdaiModel				model
-								);
+//	If the model is closed successfully the return value will be 0, in case of non-zero value:
+//		1 - model is NULL or not recognized as a model handle
+//
+int_t						DECL STDC	sdaiCloseModel(
+												SdaiModel				model
+											);
 
 //
-//		setPrecisionDoubleExport                                (https://rdf.bg/ifcdoc/CP64/setPrecisionDoubleExport.html)
+//		setPrecisionDoubleExport                                (https://rdf.bg/ifcdoc/index.html?topic=setPrecisionDoubleExport&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					precisionCap						IN
 //				int_t					precisionRound						IN
@@ -1479,19 +1631,19 @@ void			DECL STDC	sdaiCloseModel(
 //
 //	...
 //
-void			DECL STDC	setPrecisionDoubleExport(
-									SdaiModel				model,
-									int_t					precisionCap,
-									int_t					precisionRound,
-									bool					clean
-								);
+void						DECL STDC	setPrecisionDoubleExport(
+												SdaiModel				model,
+												int_t					precisionCap,
+												int_t					precisionRound,
+												bool					clean
+											);
 
 //
 //  Schema Reading API Calls
 //
 
 //
-//		engiGetNextTypeDeclarationIterator                      (https://rdf.bg/ifcdoc/CP64/engiGetNextTypeDeclarationIterator.html)
+//		engiGetNextTypeDeclarationIterator                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetNextTypeDeclarationIterator&lang=CP64)
 //				SdaiModel				model								IN
 //				SchemaTypeIterator		iterator							IN
 //
@@ -1503,13 +1655,13 @@ void			DECL STDC	setPrecisionDoubleExport(
 //	The declaration can be ENTITY, TYPE ENUM, TYPE SELECT, or defined TYPE.
 //	Use engiGetDeclarationFromIterator to access the further information.
 //
-SchemaTypeIterator	DECL STDC	engiGetNextTypeDeclarationIterator(
-									SdaiModel				model,
-									SchemaTypeIterator		iterator
-								);
+SchemaTypeIterator			DECL STDC	engiGetNextTypeDeclarationIterator(
+												SdaiModel				model,
+												SchemaTypeIterator		iterator
+											);
 
 //
-//		engiGetTypeDeclarationFromIterator                      (https://rdf.bg/ifcdoc/CP64/engiGetTypeDeclarationFromIterator.html)
+//		engiGetTypeDeclarationFromIterator                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetTypeDeclarationFromIterator&lang=CP64)
 //				SdaiModel				model								IN
 //				SchemaTypeIterator		iterator							IN
 //
@@ -1520,13 +1672,13 @@ SchemaTypeIterator	DECL STDC	engiGetNextTypeDeclarationIterator(
 //	Use engiGetDeclarationType to access the further information.
 //	Use engiGetNextTypeDeclarationIterator to iterate declarations.
 //
-SchemaTypeDecl	DECL STDC	engiGetTypeDeclarationFromIterator(
-									SdaiModel				model,
-									SchemaTypeIterator		iterator
-								);
+SchemaTypeDecl				DECL STDC	engiGetTypeDeclarationFromIterator(
+												SdaiModel				model,
+												SchemaTypeIterator		iterator
+											);
 
 //
-//		engiGetSchemaScriptDeclarationByIterator                (https://rdf.bg/ifcdoc/CP64/engiGetSchemaScriptDeclarationByIterator.html)
+//		engiGetSchemaScriptDeclarationByIterator                (https://rdf.bg/ifcdoc/index.html?topic=engiGetSchemaScriptDeclarationByIterator&lang=CP64)
 //				SdaiModel				model								IN
 //				ExpressScript			prev								IN
 //
@@ -1537,13 +1689,13 @@ SchemaTypeDecl	DECL STDC	engiGetTypeDeclarationFromIterator(
 //	If prev is the last declaration it returns NULL.
 //	Use engiGetDeclarationType to access the further information.
 //
-ExpressScript	DECL STDC	engiGetSchemaScriptDeclarationByIterator(
-									SdaiModel				model,
-									ExpressScript			prev
-								);
+ExpressScript				DECL STDC	engiGetSchemaScriptDeclarationByIterator(
+												SdaiModel				model,
+												ExpressScript			prev
+											);
 
 //
-//		engiGetDeclarationType                                  (https://rdf.bg/ifcdoc/CP64/engiGetDeclarationType.html)
+//		engiGetDeclarationType                                  (https://rdf.bg/ifcdoc/index.html?topic=engiGetDeclarationType&lang=CP64)
 //				SchemaDecl				declaration							IN
 //
 //				enum_express_declaration	returns								OUT
@@ -1560,11 +1712,11 @@ ExpressScript	DECL STDC	engiGetSchemaScriptDeclarationByIterator(
 //	Use engiGetTypeDeclarationFromIterator or engiGetSchemaScriptDeclarationByIterator to obtain declaration handle.
 //
 enum_express_declaration	DECL STDC	engiGetDeclarationType(
-									SchemaDecl				declaration
-								);
+												SchemaDecl				declaration
+											);
 
 //
-//		engiGetEnumerationElement                               (https://rdf.bg/ifcdoc/CP64/engiGetEnumerationElement.html)
+//		engiGetEnumerationElement                               (https://rdf.bg/ifcdoc/index.html?topic=engiGetEnumerationElement&lang=CP64)
 //				SchemaDecl				enumeration							IN
 //				SdaiInteger				index								IN
 //
@@ -1573,13 +1725,13 @@ enum_express_declaration	DECL STDC	engiGetDeclarationType(
 //	This call returns a name of the enumeration element with the given index (zero based).
 //	It returns NULL if the index out of range.
 //
-SdaiString		DECL STDC	engiGetEnumerationElement(
-									SchemaDecl				enumeration,
-									SdaiInteger				index
-								);
+SdaiString					DECL STDC	engiGetEnumerationElement(
+												SchemaDecl				enumeration,
+												SdaiInteger				index
+											);
 
 //
-//		engiGetSelectElement                                    (https://rdf.bg/ifcdoc/CP64/engiGetSelectElement.html)
+//		engiGetSelectElement                                    (https://rdf.bg/ifcdoc/index.html?topic=engiGetSelectElement&lang=CP64)
 //				SchemaDecl				select								IN
 //				SdaiInteger				index								IN
 //
@@ -1588,29 +1740,29 @@ SdaiString		DECL STDC	engiGetEnumerationElement(
 //	This call returns a declaration handle of the select element with the given index (zero based).
 //	It returns 0 if the index out of range.
 //
-SchemaDecl		DECL STDC	engiGetSelectElement(
-									SchemaDecl				select,
-									SdaiInteger				index
-								);
+SchemaDecl					DECL STDC	engiGetSelectElement(
+												SchemaDecl				select,
+												SdaiInteger				index
+											);
 
 //
-//		engiGetDefinedType                                      (https://rdf.bg/ifcdoc/CP64/engiGetDefinedType.html)
+//		engiGetDefinedType                                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetDefinedType&lang=CP64)
 //				SchemaDecl				definedType							IN
 //				SchemaDecl				* referencedDeclaration				IN / OUT
 //				SchemaAggr				* aggregationDefinition				IN / OUT
 //
-//				enum_express_attr_type	returns								OUT
+//				enum_express_data_type	returns								OUT
 //
 //	This call returns a simple type for defined type handle and can inquire referenced type, if any.
 //
-enum_express_attr_type	DECL STDC	engiGetDefinedType(
-									SchemaDecl				definedType,
-									SchemaDecl				* referencedDeclaration,
-									SchemaAggr				* aggregationDefinition
-								);
+enum_express_data_type		DECL STDC	engiGetDefinedType(
+												SchemaDecl				definedType,
+												SchemaDecl				* referencedDeclaration,
+												SchemaAggr				* aggregationDefinition
+											);
 
 //
-//		engiGetScriptText                                       (https://rdf.bg/ifcdoc/CP64/engiGetScriptText.html)
+//		engiGetScriptText                                       (https://rdf.bg/ifcdoc/index.html?topic=engiGetScriptText&lang=CP64)
 //				ExpressScript			declaration							IN
 //				SdaiString				* label								IN / OUT
 //				SdaiString				* text								IN / OUT
@@ -1619,11 +1771,11 @@ enum_express_attr_type	DECL STDC	engiGetDefinedType(
 //
 //	This call returns name and body text for entity local (where) rule, schema rule, function or procedure.
 //
-void			DECL STDC	engiGetScriptText(
-									ExpressScript			declaration,
-									SdaiString				* label,
-									SdaiString				* text
-								);
+void						DECL STDC	engiGetScriptText(
+												ExpressScript			declaration,
+												SdaiString				* label,
+												SdaiString				* text
+											);
 
 #ifdef __cplusplus
 	}
@@ -1649,7 +1801,7 @@ static	inline	void	engiGetScriptText(
 #endif
 
 //
-//		engiEvaluateScriptExpression                            (https://rdf.bg/ifcdoc/CP64/engiEvaluateScriptExpression.html)
+//		engiEvaluateScriptExpression                            (https://rdf.bg/ifcdoc/index.html?topic=engiEvaluateScriptExpression&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //				ExpressScript			expression							IN
@@ -1661,16 +1813,16 @@ static	inline	void	engiGetScriptText(
 //	This function can evaluate EXPRESS expression for entity where rule or derived attribute,
 //	valueType, value and return type work similary to sdaiGetAttr.
 //
-void			DECL * STDC	engiEvaluateScriptExpression(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									ExpressScript			expression,
-									SdaiPrimitiveType		valueType,
-									void					* value
-								);
+void						DECL * STDC	engiEvaluateScriptExpression(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												ExpressScript			expression,
+												SdaiPrimitiveType		valueType,
+												void					* value
+											);
 
 //
-//		sdaiGetEntity                                           (https://rdf.bg/ifcdoc/CP64/sdaiGetEntity.html)
+//		sdaiGetEntity                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetEntity&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				entityName							IN
 //
@@ -1678,10 +1830,10 @@ void			DECL * STDC	engiEvaluateScriptExpression(
 //
 //	This call retrieves a handle to an entity based on a given entity name.
 //
-SdaiEntity		DECL STDC	sdaiGetEntity(
-									SdaiModel				model,
-									SdaiString				entityName
-								);
+SdaiEntity					DECL STDC	sdaiGetEntity(
+												SdaiModel				model,
+												SdaiString				entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -1705,7 +1857,7 @@ static	inline	SdaiEntity	sdaiGetEntity(
 #endif
 
 //
-//		sdaiGetComplexEntity                                    (https://rdf.bg/ifcdoc/CP64/sdaiGetComplexEntity.html)
+//		sdaiGetComplexEntity                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetComplexEntity&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiNPL					entityList							IN
 //
@@ -1713,13 +1865,13 @@ static	inline	SdaiEntity	sdaiGetEntity(
 //
 //	This call retrieves a handle to an entity composed of the supplied simple entity types.
 //
-SdaiEntity		DECL STDC	sdaiGetComplexEntity(
-									SdaiModel				model,
-									SdaiNPL					entityList
-								);
+SdaiEntity					DECL STDC	sdaiGetComplexEntity(
+												SdaiModel				model,
+												SdaiNPL					entityList
+											);
 
 //
-//		sdaiGetComplexEntityBN                                  (https://rdf.bg/ifcdoc/CP64/sdaiGetComplexEntityBN.html)
+//		sdaiGetComplexEntityBN                                  (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetComplexEntityBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInteger				nameNumber							IN
 //				SdaiString				* nameVector						IN
@@ -1728,11 +1880,11 @@ SdaiEntity		DECL STDC	sdaiGetComplexEntity(
 //
 //	This call retrieves a handle to an entity composed of the supplied simple entity types.
 //
-SdaiEntity		DECL STDC	sdaiGetComplexEntityBN(
-									SdaiModel				model,
-									SdaiInteger				nameNumber,
-									SdaiString				* nameVector
-								);
+SdaiEntity					DECL STDC	sdaiGetComplexEntityBN(
+												SdaiModel				model,
+												SdaiInteger				nameNumber,
+												SdaiString				* nameVector
+											);
 
 #ifdef __cplusplus
 	}
@@ -1758,235 +1910,50 @@ static	inline	SdaiEntity	sdaiGetComplexEntityBN(
 #endif
 
 //
-//		engiGetEntityModel                                      (https://rdf.bg/ifcdoc/CP64/engiGetEntityModel.html)
+//		engiGetEntityModel                                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityModel&lang=CP64)
 //				SdaiEntity				entity								IN
 //
 //				SdaiModel				returns								OUT
 //
 //	This call retrieves a model based on a given entity handle.
 //
-SdaiModel		DECL STDC	engiGetEntityModel(
-									SdaiEntity				entity
-								);
+SdaiModel					DECL STDC	engiGetEntityModel(
+												SdaiEntity				entity
+											);
 
 //
-//		engiGetAttrIndex                                        (https://rdf.bg/ifcdoc/CP64/engiGetAttrIndex.html)
+//		engiGetEntityAttributePosition                          (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityAttributePosition&lang=CP64)
+//				SdaiEntity				entity								IN
 //				SdaiAttr				attribute							IN
+//				bool					forSimpleInstance					IN
 //
 //				int_t					returns								OUT
 //
-//	This call works for non-complex entities and entities without multiple inheritance,
-//	it is advised not to use this call for other schemas.
+//	Get a position in a step file record where the value of the attribute is stored for simple instance or for component of complex instance.
+//	In case of complex entities 'entity' is a component of the complex entity.
+//	The position is 0-based.
+//	Returns -1 if the attribute has no slot to store value (inverse, pure derived or irrelevant attribute) or when 'entity' is a complex entity.
 //
-int_t			DECL STDC	engiGetAttrIndex(
-									SdaiAttr				attribute
-								);
+int_t						DECL STDC	engiGetEntityAttributePosition(
+												SdaiEntity				entity,
+												SdaiAttr				attribute,
+												bool					forSimpleInstance
+											);
 
 //
-//		engiGetAttrIndexBN                                      (https://rdf.bg/ifcdoc/CP64/engiGetAttrIndexBN.html)
-//				SdaiEntity				entity								IN
-//				SdaiString				attributeName						IN
-//
-//				int_t					returns								OUT
-//
-//	This call works for non-complex entities and entities without multiple inheritance,
-//	it is advised not to use this call for other schemas.
-//
-//	Technically engiGetAttrIndexBN will transform into the following call
-//		engiGetAttrIndex(
-//				sdaiGetAttrDefinition(
-//						entity,
-//						attributeName
-//					)
-//			);
-//
-int_t			DECL STDC	engiGetAttrIndexBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
-
-#ifdef __cplusplus
-	}
-//{{ Begin C++ polymorphic versions
-
-//
-//
-static	inline	int_t	engiGetAttrIndexBN(
-								SdaiEntity				entity,
-								char					* attributeName
-							)
-{
-	return	engiGetAttrIndexBN(
-					entity,
-					(SdaiString) attributeName
-				);
-}
-
-//}} End C++ polymorphic versions
-	extern "C" {
-#endif
-
-//
-//		engiGetAttrIndexEx                                      (https://rdf.bg/ifcdoc/CP64/engiGetAttrIndexEx.html)
-//				SdaiAttr				attribute							IN
-//				bool					countedWithParents					IN
-//				bool					countedWithInverse					IN
-//
-//				int_t					returns								OUT
-//
-//	This call works for non-complex entities and entities without multiple inheritance,
-//	it is advised not to use this call for other schemas.
-//
-int_t			DECL STDC	engiGetAttrIndexEx(
-									SdaiAttr				attribute,
-									bool					countedWithParents,
-									bool					countedWithInverse
-								);
-
-//
-//		engiGetAttrIndexExBN                                    (https://rdf.bg/ifcdoc/CP64/engiGetAttrIndexExBN.html)
-//				SdaiEntity				entity								IN
-//				SdaiString				attributeName						IN
-//				bool					countedWithParents					IN
-//				bool					countedWithInverse					IN
-//
-//				int_t					returns								OUT
-//
-//	This call works for non-complex entities and entities without multiple inheritance,
-//	it is advised not to use this call for other schemas.
-//
-//	Technically engiGetAttrIndexExBN will transform into the following call
-//		engiGetAttrIndexEx(
-//				sdaiGetAttrDefinition(
-//						entity,
-//						attributeName
-//					),
-//				countedWithParents,
-//				countedWithInverse
-//			);
-//
-int_t			DECL STDC	engiGetAttrIndexExBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName,
-									bool					countedWithParents,
-									bool					countedWithInverse
-								);
-
-#ifdef __cplusplus
-	}
-//{{ Begin C++ polymorphic versions
-
-//
-//
-static	inline	int_t	engiGetAttrIndexExBN(
-								SdaiEntity				entity,
-								char					* attributeName,
-								bool					countedWithParents,
-								bool					countedWithInverse
-							)
-{
-	return	engiGetAttrIndexExBN(
-					entity,
-					(SdaiString) attributeName,
-					countedWithParents,
-					countedWithInverse
-				);
-}
-
-//}} End C++ polymorphic versions
-	extern "C" {
-#endif
-
-//
-//		engiGetAttrNameByIndex                                  (https://rdf.bg/ifcdoc/CP64/engiGetAttrNameByIndex.html)
-//				SdaiEntity				entity								IN
-//				SdaiInteger				index								IN
-//				SdaiPrimitiveType		valueType							IN
-//				SdaiString				* attributeName						IN / OUT
-//
-//				SdaiString				returns								OUT
-//
-//	This call can be used to retrieve the name of the n-th argument of the given entity. Arguments of parent entities are included in the index. Both explicit and inverse attributes are included.
-//
-SdaiString		DECL STDC	engiGetAttrNameByIndex(
-									SdaiEntity				entity,
-									SdaiInteger				index,
-									SdaiPrimitiveType		valueType,
-									SdaiString				* attributeName
-								);
-
-#ifdef __cplusplus
-	}
-//{{ Begin C++ polymorphic versions
-
-//
-//
-static	inline	SdaiString	engiGetAttrNameByIndex(
-									SdaiEntity				entity,
-									SdaiInteger				index,
-									SdaiPrimitiveType		valueType,
-									char					** attributeName
-								)
-{
-	return	engiGetAttrNameByIndex(
-					entity,
-					index,
-					valueType,
-					(SdaiString*) attributeName
-				);
-}
-
-//
-//
-static	inline	SdaiString	engiGetAttrNameByIndex(
-									SdaiEntity				entity,
-									SdaiInteger				index,
-									SdaiPrimitiveType		valueType
-								)
-{
-	return	engiGetAttrNameByIndex(
-					entity,
-					index,
-					valueType,
-					(SdaiString*) nullptr				//	attributeName
-				);
-}
-
-//}} End C++ polymorphic versions
-	extern "C" {
-#endif
-
-//
-//		engiGetAttrTypeByIndex                                  (https://rdf.bg/ifcdoc/CP64/engiGetAttrTypeByIndex.html)
-//				SdaiEntity				entity								IN
-//				SdaiInteger				index								IN
-//				SdaiPrimitiveType		* attributeType						IN / OUT
-//
-//				void					returns
-//
-//	This call can be used to retrieve the type of the n-th argument of the given entity. In case of a select argument no relevant information is given by this call as it depends on the instance.
-//	Arguments of parent entities are included in the index. Both explicit and inverse attributes are included.
-//
-void			DECL STDC	engiGetAttrTypeByIndex(
-									SdaiEntity				entity,
-									SdaiInteger				index,
-									SdaiPrimitiveType		* attributeType
-								);
-
-//
-//		engiGetEntityCount                                      (https://rdf.bg/ifcdoc/CP64/engiGetEntityCount.html)
+//		engiGetEntityCount                                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityCount&lang=CP64)
 //				SdaiModel				model								IN
 //
 //				SdaiInteger				returns								OUT
 //
 //	Returns the total number of entities within the loaded schema.
 //
-SdaiInteger		DECL STDC	engiGetEntityCount(
-									SdaiModel				model
-								);
+SdaiInteger					DECL STDC	engiGetEntityCount(
+												SdaiModel				model
+											);
 
 //
-//		engiGetEntityElement                                    (https://rdf.bg/ifcdoc/CP64/engiGetEntityElement.html)
+//		engiGetEntityElement                                    (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityElement&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInteger				index								IN
 //
@@ -1994,13 +1961,13 @@ SdaiInteger		DECL STDC	engiGetEntityCount(
 //
 //	This call returns a specific entity based on an index, the index needs to be 0 or higher but lower then the number of entities in the loaded schema.
 //
-SdaiEntity		DECL STDC	engiGetEntityElement(
-									SdaiModel				model,
-									SdaiInteger				index
-								);
+SdaiEntity					DECL STDC	engiGetEntityElement(
+												SdaiModel				model,
+												SdaiInteger				index
+											);
 
 //
-//		sdaiGetEntityExtent                                     (https://rdf.bg/ifcdoc/CP64/sdaiGetEntityExtent.html)
+//		sdaiGetEntityExtent                                     (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetEntityExtent&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiEntity				entity								IN
 //
@@ -2008,13 +1975,13 @@ SdaiEntity		DECL STDC	engiGetEntityElement(
 //
 //	This call retrieves an aggregation that contains all instances of the entity given.
 //
-SdaiAggr		DECL STDC	sdaiGetEntityExtent(
-									SdaiModel				model,
-									SdaiEntity				entity
-								);
+SdaiAggr					DECL STDC	sdaiGetEntityExtent(
+												SdaiModel				model,
+												SdaiEntity				entity
+											);
 
 //
-//		sdaiGetEntityExtentBN                                   (https://rdf.bg/ifcdoc/CP64/sdaiGetEntityExtentBN.html)
+//		sdaiGetEntityExtentBN                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetEntityExtentBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				entityName							IN
 //
@@ -2031,10 +1998,10 @@ SdaiAggr		DECL STDC	sdaiGetEntityExtent(
 //					)
 //			);
 //
-SdaiAggr		DECL STDC	sdaiGetEntityExtentBN(
-									SdaiModel				model,
-									SdaiString				entityName
-								);
+SdaiAggr					DECL STDC	sdaiGetEntityExtentBN(
+												SdaiModel				model,
+												SdaiString				entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -2058,7 +2025,50 @@ static	inline	SdaiAggr	sdaiGetEntityExtentBN(
 #endif
 
 //
-//		engiGetEntityName                                       (https://rdf.bg/ifcdoc/CP64/engiGetEntityName.html)
+//		engiGetEntityNameEx                                     (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityNameEx&lang=CP64)
+//				SdaiEntity				entity								IN
+//				SdaiPrimitiveType		valueType							IN
+//				SdaiString				* entityName						IN / OUT
+//				bool					displayName							IN
+//
+//				SdaiString				returns								OUT
+//
+//	This call can be used to get the name of the given entity.
+//
+SdaiString					DECL STDC	engiGetEntityNameEx(
+												SdaiEntity				entity,
+												SdaiPrimitiveType		valueType,
+												SdaiString				* entityName,
+												bool					displayName
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	SdaiString	engiGetEntityNameEx(
+									SdaiEntity				entity,
+									SdaiPrimitiveType		valueType,
+									char					** entityName,
+									bool					displayName
+								)
+{
+	return	engiGetEntityNameEx(
+					entity,
+					valueType,
+					(SdaiString*) entityName,
+					displayName
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		engiGetEntityName                                       (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityName&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiPrimitiveType		valueType							IN
 //				SdaiString				* entityName						IN / OUT
@@ -2067,11 +2077,11 @@ static	inline	SdaiAggr	sdaiGetEntityExtentBN(
 //
 //	This call can be used to get the name of the given entity.
 //
-SdaiString		DECL STDC	engiGetEntityName(
-									SdaiEntity				entity,
-									SdaiPrimitiveType		valueType,
-									SdaiString				* entityName
-								);
+SdaiString					DECL STDC	engiGetEntityName(
+												SdaiEntity				entity,
+												SdaiPrimitiveType		valueType,
+												SdaiString				* entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -2106,24 +2116,36 @@ static	inline	SdaiString	engiGetEntityName(
 				);
 }
 
+//
+//
+static	inline	SdaiString	engiGetEntityName(
+									SdaiEntity				entity
+								)
+{
+	return	engiGetEntityName(
+					entity,
+					sdaiSTRING							//	valueType
+				);
+}
+
 //}} End C++ polymorphic versions
 	extern "C" {
 #endif
 
 //
-//		engiGetEntityNoAttributes                               (https://rdf.bg/ifcdoc/CP64/engiGetEntityNoAttributes.html)
+//		engiGetEntityNoAttributes                               (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityNoAttributes&lang=CP64)
 //				SdaiEntity				entity								IN
 //
 //				int_t					returns								OUT
 //
 //	This call returns the number of arguments, this includes the arguments of its (nested) parents and inverse arguments.
 //
-int_t			DECL STDC	engiGetEntityNoAttributes(
-									SdaiEntity				entity
-								);
+int_t						DECL STDC	engiGetEntityNoAttributes(
+												SdaiEntity				entity
+											);
 
 //
-//		engiGetEntityNoAttributesEx                             (https://rdf.bg/ifcdoc/CP64/engiGetEntityNoAttributesEx.html)
+//		engiGetEntityNoAttributesEx                             (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityNoAttributesEx&lang=CP64)
 //				SdaiEntity				entity								IN
 //				bool					includeParent						IN
 //				bool					includeInverse						IN
@@ -2132,38 +2154,38 @@ int_t			DECL STDC	engiGetEntityNoAttributes(
 //
 //	This call returns the number of attributes, inclusion of parents and inverse depends on includeParent and includeInverse values.
 //
-int_t			DECL STDC	engiGetEntityNoAttributesEx(
-									SdaiEntity				entity,
-									bool					includeParent,
-									bool					includeInverse
-								);
+int_t						DECL STDC	engiGetEntityNoAttributesEx(
+												SdaiEntity				entity,
+												bool					includeParent,
+												bool					includeInverse
+											);
 
 //
-//		engiGetEntityParent                                     (https://rdf.bg/ifcdoc/CP64/engiGetEntityParent.html)
+//		engiGetEntityParent                                     (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityParent&lang=CP64)
 //				SdaiEntity				entity								IN
 //
 //				SdaiEntity				returns								OUT
 //
 //	Returns the first parent entity, for example the parent of IfcObject is IfcObjectDefinition, of IfcObjectDefinition is IfcRoot and of IfcRoot is 0.
 //
-SdaiEntity		DECL STDC	engiGetEntityParent(
-									SdaiEntity				entity
-								);
+SdaiEntity					DECL STDC	engiGetEntityParent(
+												SdaiEntity				entity
+											);
 
 //
-//		engiGetEntityNoParents                                  (https://rdf.bg/ifcdoc/CP64/engiGetEntityNoParents.html)
+//		engiGetEntityNoParents                                  (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityNoParents&lang=CP64)
 //				SdaiEntity				entity								IN
 //
 //				int_t					returns								OUT
 //
 //	Returns number of parent entities.
 //
-int_t			DECL STDC	engiGetEntityNoParents(
-									SdaiEntity				entity
-								);
+int_t						DECL STDC	engiGetEntityNoParents(
+												SdaiEntity				entity
+											);
 
 //
-//		engiGetEntityParentEx                                   (https://rdf.bg/ifcdoc/CP64/engiGetEntityParentEx.html)
+//		engiGetEntityParentEx                                   (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityParentEx&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiInteger				index								IN
 //
@@ -2171,27 +2193,44 @@ int_t			DECL STDC	engiGetEntityNoParents(
 //
 //	Returns the N-th parent of entity or NULL if index exceeds number of parents.
 //
-SdaiEntity		DECL STDC	engiGetEntityParentEx(
-									SdaiEntity				entity,
-									SdaiInteger				index
-								);
+SdaiEntity					DECL STDC	engiGetEntityParentEx(
+												SdaiEntity				entity,
+												SdaiInteger				index
+											);
 
 //
-//		engiGetAttrDerived                                      (https://rdf.bg/ifcdoc/CP64/engiGetAttrDerived.html)
+//		engiIsParentOf                                          (https://rdf.bg/ifcdoc/index.html?topic=engiIsParentOf&lang=CP64)
+//				SdaiEntity				superType							IN
+//				SdaiEntity				subType								IN
+//
+//				SdaiBoolean				returns								OUT
+//
+//	Checks if the entity is a supertype of another entity.
+//	An entity is supertype of itself.
+//
+SdaiBoolean					DECL STDC	engiIsParentOf(
+												SdaiEntity				superType,
+												SdaiEntity				subType
+											);
+
+//
+//		engiGetAttrDerived                                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrDerived&lang=CP64)
 //				SdaiEntity				entity								IN
 //				const SdaiAttr			attribute							IN
 //
 //				ExpressScript			returns								OUT
 //
-//	This call can be used to check if an attribute is defined schema wise in the context of a certain entity.
+//	This function checks if the attribute is derived and returns a script to be used to calculate the value of the attribute.
+//	If entity is NULL it checks declaration in defining entity (the most common supertype where the attribute is first declared), 
+//	otherwise it also checks the actual redeclaration for specified entity. 
 //
-ExpressScript	DECL STDC	engiGetAttrDerived(
-									SdaiEntity				entity,
-									const SdaiAttr			attribute
-								);
+ExpressScript				DECL STDC	engiGetAttrDerived(
+												SdaiEntity				entity,
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiGetAttrDerivedBN                                    (https://rdf.bg/ifcdoc/CP64/engiGetAttrDerivedBN.html)
+//		engiGetAttrDerivedBN                                    (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrDerivedBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
@@ -2208,10 +2247,10 @@ ExpressScript	DECL STDC	engiGetAttrDerived(
 //					)
 //			);
 //
-ExpressScript	DECL STDC	engiGetAttrDerivedBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+ExpressScript				DECL STDC	engiGetAttrDerivedBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -2235,19 +2274,19 @@ static	inline	ExpressScript	engiGetAttrDerivedBN(
 #endif
 
 //
-//		engiIsAttrInverse                                       (https://rdf.bg/ifcdoc/CP64/engiIsAttrInverse.html)
+//		engiIsAttrInverse                                       (https://rdf.bg/ifcdoc/index.html?topic=engiIsAttrInverse&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				SdaiBoolean				returns								OUT
 //
 //	This call can be used to check if an attribute is an inverse relation
 //
-SdaiBoolean		DECL STDC	engiIsAttrInverse(
-									const SdaiAttr			attribute
-								);
+SdaiBoolean					DECL STDC	engiIsAttrInverse(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiIsAttrInverseBN                                     (https://rdf.bg/ifcdoc/CP64/engiIsAttrInverseBN.html)
+//		engiIsAttrInverseBN                                     (https://rdf.bg/ifcdoc/index.html?topic=engiIsAttrInverseBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
@@ -2263,10 +2302,10 @@ SdaiBoolean		DECL STDC	engiIsAttrInverse(
 //					)
 //			);
 //
-SdaiBoolean		DECL STDC	engiIsAttrInverseBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+SdaiBoolean					DECL STDC	engiIsAttrInverseBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -2290,19 +2329,19 @@ static	inline	SdaiBoolean	engiIsAttrInverseBN(
 #endif
 
 //
-//		engiIsAttrOptional                                      (https://rdf.bg/ifcdoc/CP64/engiIsAttrOptional.html)
+//		engiIsAttrOptional                                      (https://rdf.bg/ifcdoc/index.html?topic=engiIsAttrOptional&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				SdaiBoolean				returns								OUT
 //
 //	This call can be used to check if an attribute is optional.
 //
-SdaiBoolean		DECL STDC	engiIsAttrOptional(
-									const SdaiAttr			attribute
-								);
+SdaiBoolean					DECL STDC	engiIsAttrOptional(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiIsAttrOptionalBN                                    (https://rdf.bg/ifcdoc/CP64/engiIsAttrOptionalBN.html)
+//		engiIsAttrOptionalBN                                    (https://rdf.bg/ifcdoc/index.html?topic=engiIsAttrOptionalBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
@@ -2318,10 +2357,10 @@ SdaiBoolean		DECL STDC	engiIsAttrOptional(
 //					)
 //			);
 //
-SdaiBoolean		DECL STDC	engiIsAttrOptionalBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+SdaiBoolean					DECL STDC	engiIsAttrOptionalBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -2345,7 +2384,24 @@ static	inline	SdaiBoolean	engiIsAttrOptionalBN(
 #endif
 
 //
-//		engiGetAttrDomainName                                   (https://rdf.bg/ifcdoc/CP64/engiGetAttrDomainName.html)
+//		engiGetAttrRedeclarationByIterator                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrRedeclarationByIterator&lang=CP64)
+//				SdaiEntity				entity								IN
+//				const SdaiAttr			attribute							IN
+//				const SdaiAttr			prevRedeclaration					IN
+//
+//				const SdaiAttr			returns								OUT
+//
+//	Iterates actual attribute redeclarations for given entity.
+//	sdaiGetAttrDefinition and other functions returns the first definition in the most common supertype. This function allow to explore redeclarations by subtypes.
+//
+const SdaiAttr				DECL STDC	engiGetAttrRedeclarationByIterator(
+												SdaiEntity				entity,
+												const SdaiAttr			attribute,
+												const SdaiAttr			prevRedeclaration
+											);
+
+//
+//		engiGetAttrDomainName                                   (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrDomainName&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //				SdaiString				* domainName						IN / OUT
 //
@@ -2353,10 +2409,10 @@ static	inline	SdaiBoolean	engiIsAttrOptionalBN(
 //
 //	This call can be used to get the domain of an attribute.
 //
-SdaiString		DECL STDC	engiGetAttrDomainName(
-									const SdaiAttr			attribute,
-									SdaiString				* domainName
-								);
+SdaiString					DECL STDC	engiGetAttrDomainName(
+												const SdaiAttr			attribute,
+												SdaiString				* domainName
+											);
 
 #ifdef __cplusplus
 	}
@@ -2392,7 +2448,7 @@ static	inline	SdaiString	engiGetAttrDomainName(
 #endif
 
 //
-//		engiGetAttrDomainNameBN                                 (https://rdf.bg/ifcdoc/CP64/engiGetAttrDomainNameBN.html)
+//		engiGetAttrDomainNameBN                                 (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrDomainNameBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //				SdaiString				* domainName						IN / OUT
@@ -2410,11 +2466,11 @@ static	inline	SdaiString	engiGetAttrDomainName(
 //				domainName
 //			);
 //
-SdaiString		DECL STDC	engiGetAttrDomainNameBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName,
-									SdaiString				* domainName
-								);
+SdaiString					DECL STDC	engiGetAttrDomainNameBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName,
+												SdaiString				* domainName
+											);
 
 #ifdef __cplusplus
 	}
@@ -2467,19 +2523,19 @@ static	inline	SdaiString	engiGetAttrDomainNameBN(
 #endif
 
 //
-//		engiIsEntityAbstract                                    (https://rdf.bg/ifcdoc/CP64/engiIsEntityAbstract.html)
+//		engiIsEntityAbstract                                    (https://rdf.bg/ifcdoc/index.html?topic=engiIsEntityAbstract&lang=CP64)
 //				SdaiEntity				entity								IN
 //
 //				int_t					returns								OUT
 //
 //	This call can be used to check if an entity is abstract.
 //
-int_t			DECL STDC	engiIsEntityAbstract(
-									SdaiEntity				entity
-								);
+int_t						DECL STDC	engiIsEntityAbstract(
+												SdaiEntity				entity
+											);
 
 //
-//		engiIsEntityAbstractBN                                  (https://rdf.bg/ifcdoc/CP64/engiIsEntityAbstractBN.html)
+//		engiIsEntityAbstractBN                                  (https://rdf.bg/ifcdoc/index.html?topic=engiIsEntityAbstractBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				entityName							IN
 //
@@ -2495,10 +2551,10 @@ int_t			DECL STDC	engiIsEntityAbstract(
 //					)
 //			);
 //
-int_t			DECL STDC	engiIsEntityAbstractBN(
-									SdaiModel				model,
-									SdaiString				entityName
-								);
+int_t						DECL STDC	engiIsEntityAbstractBN(
+												SdaiModel				model,
+												SdaiString				entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -2522,7 +2578,7 @@ static	inline	int_t	engiIsEntityAbstractBN(
 #endif
 
 //
-//		engiGetEnumerationValue                                 (https://rdf.bg/ifcdoc/CP64/engiGetEnumerationValue.html)
+//		engiGetEnumerationValue                                 (https://rdf.bg/ifcdoc/index.html?topic=engiGetEnumerationValue&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //				SdaiInteger				index								IN
 //				SdaiPrimitiveType		valueType							IN
@@ -2532,12 +2588,12 @@ static	inline	int_t	engiIsEntityAbstractBN(
 //
 //	Allows to retrieve enumeration values of an attribute by index.
 //
-SdaiString		DECL STDC	engiGetEnumerationValue(
-									const SdaiAttr			attribute,
-									SdaiInteger				index,
-									SdaiPrimitiveType		valueType,
-									SdaiString				* enumerationValue
-								);
+SdaiString					DECL STDC	engiGetEnumerationValue(
+												const SdaiAttr			attribute,
+												SdaiInteger				index,
+												SdaiPrimitiveType		valueType,
+												SdaiString				* enumerationValue
+											);
 
 #ifdef __cplusplus
 	}
@@ -2576,12 +2632,26 @@ static	inline	SdaiString	engiGetEnumerationValue(
 				);
 }
 
+//
+//
+static	inline	SdaiString	engiGetEnumerationValue(
+									const SdaiAttr			attribute,
+									SdaiInteger				index
+								)
+{
+	return	engiGetEnumerationValue(
+					attribute,
+					index,
+					sdaiSTRING							//	valueType
+				);
+}
+
 //}} End C++ polymorphic versions
 	extern "C" {
 #endif
 
 //
-//		engiGetEntityAttributeByIterator                        (https://rdf.bg/ifcdoc/CP64/engiGetEntityAttributeByIterator.html)
+//		engiGetEntityAttributeByIterator                        (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityAttributeByIterator&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiAttr				prev								IN
 //
@@ -2593,31 +2663,13 @@ static	inline	SdaiString	engiGetEnumerationValue(
 //	Returns first attribute if prev is NULL.
 //	Returns NULL when prev is the last attribute.
 //
-SdaiAttr		DECL STDC	engiGetEntityAttributeByIterator(
-									SdaiEntity				entity,
-									SdaiAttr				prev
-								);
+SdaiAttr					DECL STDC	engiGetEntityAttributeByIterator(
+												SdaiEntity				entity,
+												SdaiAttr				prev
+											);
 
 //
-//		engiGetEntityAttributeByIndex                           (https://rdf.bg/ifcdoc/CP64/engiGetEntityAttributeByIndex.html)
-//				SdaiEntity				entity								IN
-//				SdaiAggrIndex			index								IN
-//				bool					countedWithParents					IN
-//				bool					countedWithInverse					IN
-//
-//				SdaiAttr				returns								OUT
-//
-//	Return attribute definition from attribute index.
-//
-SdaiAttr		DECL STDC	engiGetEntityAttributeByIndex(
-									SdaiEntity				entity,
-									SdaiAggrIndex			index,
-									bool					countedWithParents,
-									bool					countedWithInverse
-								);
-
-//
-//		engiGetAggregationDefinition                            (https://rdf.bg/ifcdoc/CP64/engiGetAggregationDefinition.html)
+//		engiGetAggregationDefinition                            (https://rdf.bg/ifcdoc/index.html?topic=engiGetAggregationDefinition&lang=CP64)
 //				SchemaAggr				aggregationDefinition				IN
 //				enum_express_aggr		* aggregationType					IN / OUT
 //				int_t					* cardinalityMin					IN / OUT
@@ -2630,18 +2682,18 @@ SdaiAttr		DECL STDC	engiGetEntityAttributeByIndex(
 //
 //	...
 //
-void			DECL STDC	engiGetAggregationDefinition(
-									SchemaAggr				aggregationDefinition,
-									enum_express_aggr		* aggregationType,
-									int_t					* cardinalityMin,
-									int_t					* cardinalityMax,
-									bool					* optional,
-									bool					* unique,
-									SchemaAggr				* nextAggregationLevel
-								);
+void						DECL STDC	engiGetAggregationDefinition(
+												SchemaAggr				aggregationDefinition,
+												enum_express_aggr		* aggregationType,
+												int_t					* cardinalityMin,
+												int_t					* cardinalityMax,
+												bool					* optional,
+												bool					* unique,
+												SchemaAggr				* nextAggregationLevel
+											);
 
 //
-//		engiGetEntityUniqueRuleByIterator                       (https://rdf.bg/ifcdoc/CP64/engiGetEntityUniqueRuleByIterator.html)
+//		engiGetEntityUniqueRuleByIterator                       (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityUniqueRuleByIterator&lang=CP64)
 //				SdaiEntity				entity								IN
 //				UniqueRule				prev								IN
 //				SdaiString				* label								IN / OUT
@@ -2653,11 +2705,11 @@ void			DECL STDC	engiGetAggregationDefinition(
 //	Returns first rule if prev is NULL.
 //	Returns NULL when prev is the last rule.
 //
-UniqueRule		DECL STDC	engiGetEntityUniqueRuleByIterator(
-									SdaiEntity				entity,
-									UniqueRule				prev,
-									SdaiString				* label
-								);
+UniqueRule					DECL STDC	engiGetEntityUniqueRuleByIterator(
+												SdaiEntity				entity,
+												UniqueRule				prev,
+												SdaiString				* label
+											);
 
 #ifdef __cplusplus
 	}
@@ -2697,7 +2749,7 @@ static	inline	UniqueRule	engiGetEntityUniqueRuleByIterator(
 #endif
 
 //
-//		engiGetEntityUniqueRuleAttributeByIterator              (https://rdf.bg/ifcdoc/CP64/engiGetEntityUniqueRuleAttributeByIterator.html)
+//		engiGetEntityUniqueRuleAttributeByIterator              (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityUniqueRuleAttributeByIterator&lang=CP64)
 //				UniqueRule				rule								IN
 //				SdaiString				prev								IN
 //				SdaiString				* domain							IN / OUT
@@ -2708,11 +2760,11 @@ static	inline	UniqueRule	engiGetEntityUniqueRuleByIterator(
 //	Returns first attribute name if prev is NULL.
 //	Returns NULL when prev is the name of the last attribute.
 //
-SdaiString		DECL STDC	engiGetEntityUniqueRuleAttributeByIterator(
-									UniqueRule				rule,
-									SdaiString				prev,
-									SdaiString				* domain
-								);
+SdaiString					DECL STDC	engiGetEntityUniqueRuleAttributeByIterator(
+												UniqueRule				rule,
+												SdaiString				prev,
+												SdaiString				* domain
+											);
 
 #ifdef __cplusplus
 	}
@@ -2738,7 +2790,7 @@ static	inline	SdaiString	engiGetEntityUniqueRuleAttributeByIterator(
 #endif
 
 //
-//		engiGetEntityWhereRuleByIterator                        (https://rdf.bg/ifcdoc/CP64/engiGetEntityWhereRuleByIterator.html)
+//		engiGetEntityWhereRuleByIterator                        (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityWhereRuleByIterator&lang=CP64)
 //				SchemaDecl				declaration							IN
 //				ExpressScript			prev								IN
 //				SdaiString				* label								IN / OUT
@@ -2752,11 +2804,11 @@ static	inline	SdaiString	engiGetEntityUniqueRuleAttributeByIterator(
 //	Returns NULL when prev is the last rule.
 //	Use engiGetScriptText to get further information.
 //
-ExpressScript	DECL STDC	engiGetEntityWhereRuleByIterator(
-									SchemaDecl				declaration,
-									ExpressScript			prev,
-									SdaiString				* label
-								);
+ExpressScript				DECL STDC	engiGetEntityWhereRuleByIterator(
+												SchemaDecl				declaration,
+												ExpressScript			prev,
+												SdaiString				* label
+											);
 
 #ifdef __cplusplus
 	}
@@ -2800,19 +2852,19 @@ static	inline	ExpressScript	engiGetEntityWhereRuleByIterator(
 #endif
 
 //
-//		sdaiGetADBType                                          (https://rdf.bg/ifcdoc/CP64/sdaiGetADBType.html)
+//		sdaiGetADBType                                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetADBType&lang=CP64)
 //				const SdaiADB			ADB									IN
 //
 //				SdaiPrimitiveType		returns								OUT
 //
 //	This call can be used to get the used type within this ADB type.
 //
-SdaiPrimitiveType	DECL STDC	sdaiGetADBType(
-									const SdaiADB			ADB
-								);
+SdaiPrimitiveType			DECL STDC	sdaiGetADBType(
+												const SdaiADB			ADB
+											);
 
 //
-//		sdaiGetADBTypePath                                      (https://rdf.bg/ifcdoc/CP64/sdaiGetADBTypePath.html)
+//		sdaiGetADBTypePath                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetADBTypePath&lang=CP64)
 //				const SdaiADB			ADB									IN
 //				int_t					typeNameNumber						IN
 //
@@ -2820,13 +2872,13 @@ SdaiPrimitiveType	DECL STDC	sdaiGetADBType(
 //
 //	This call can be used to get the path of an ADB type.
 //
-SdaiString		DECL STDC	sdaiGetADBTypePath(
-									const SdaiADB			ADB,
-									int_t					typeNameNumber
-								);
+SdaiString					DECL STDC	sdaiGetADBTypePath(
+												const SdaiADB			ADB,
+												int_t					typeNameNumber
+											);
 
 //
-//		sdaiGetADBValue                                         (https://rdf.bg/ifcdoc/CP64/sdaiGetADBValue.html)
+//		sdaiGetADBValue                                         (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetADBValue&lang=CP64)
 //				const SdaiADB			ADB									IN
 //				SdaiPrimitiveType		valueType							IN
 //				void					* value								IN / OUT
@@ -2841,10 +2893,15 @@ SdaiString		DECL STDC	sdaiGetADBTypePath(
 //		  requested valueType is matching with the value argument, a mismatch will lead to unpredictable results.
 //
 //	The Table 2 shows what valueType can be fulfilled depending on actual model data.
-//	If a get-function cannot get a value it will return 0, it may happen when model item is unset ($) or incompatible with requested valueType.
-//	To separate these cases you can use engiGetInstanceAttrType(BN), sdaiGetADBType and engiGetAggrType.
 //	On success get-function will return non-zero. More precisely, according to ISO 10303-24-2001 on success they return content of
 //	value argument (*value) for sdaiADB, sdaiAGGR, or sdaiINSTANCE or value argument itself for other types (it has no useful meaning for C#).
+//	All get-functions return NULL and set value to 0 if model data are incompatible with requested valueType.
+//	Furthermore:
+//	- for unset ($) data all get-functions return NULL and set value to 0, except when valueType = sdaiEXPRESSSTRING
+//	- for derived (*), depending on engiEnableDerivedAttributes, and except valueType = sdaiEXPRESSSTRING:
+//	   -- either calculate and follow these rues for calculated value
+//	   -- or handles it as unset ($)
+//	- if valueType = sdaiEXPRESSSTRING and data is unset ($) or derived (*), get-function will return NULL but set value to "$" or "*" respectively for any engiEnableDerivedAttributes state
 //
 //
 //	Table 1 – Required value buffer depending on valueType (on the example of sdaiGetADBValue but valid for all get-functions)
@@ -2852,99 +2909,263 @@ SdaiString		DECL STDC	sdaiGetADBTypePath(
 //	valueType				C/C++												C#
 //
 //	sdaiINTEGER				int_t val;											int_t val;
-//							sdaiGetADBValue (ADB, sdaiINTEGER, &val);			ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiINTEGER, out val);
+//							sdaiGetADBValue (ADB, sdaiINTEGER, &val);			IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiINTEGER, out val);
 //
 //	sdaiREAL or sdaiNUMBER	double val;											double val;
-//							sdaiGetADBValue (ADB, sdaiREAL, &val);				ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiREAL, out val);
+//							sdaiGetADBValue (ADB, sdaiREAL, &val);				IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiREAL, out val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val;									bool val;
-//							sdaiGetADBValue (ADB, sdaiBOOLEAN, &val);			ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiBOOLEAN, out val);
+//							sdaiGetADBValue (ADB, sdaiBOOLEAN, &val);			IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiBOOLEAN, out val);
 //
 //	sdaiLOGICAL				const TCHAR* val;									string val;
-//							sdaiGetADBValue (ADB, sdaiLOGICAL, &val);			ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiLOGICAL, out val);
+//							sdaiGetADBValue (ADB, sdaiLOGICAL, &val);			IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiLOGICAL, out val);
 //
 //	sdaiENUM				const TCHAR* val;									string val;
-//							sdaiGetADBValue (ADB, sdaiENUM, &val);				ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiENUM, out val);
+//							sdaiGetADBValue (ADB, sdaiENUM, &val);				IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiENUM, out val);
 //
 //	sdaiBINARY				const TCHAR* val;									string val;
-//							sdaiGetADBValue (ADB, sdaiBINARY, &val);			ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiBINARY, out val);
+//							sdaiGetADBValue (ADB, sdaiBINARY, &val);			IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiBINARY, out val);
 //
 //	sdaiSTRING				const char* val;									string val;
-//							sdaiGetADBValue (ADB, sdaiSTRING, &val);			ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiSTRING, out val);
+//							sdaiGetADBValue (ADB, sdaiSTRING, &val);			IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiSTRING, out val);
 //
 //	sdaiUNICODE				const wchar_t* val;									string val;
-//							sdaiGetADBValue (ADB, sdaiUNICODE, &val);			ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiUNICODE, out val);
+//							sdaiGetADBValue (ADB, sdaiUNICODE, &val);			IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiUNICODE, out val);
 //
 //	sdaiEXPRESSSTRING		const char* val;									string val;
-//							sdaiGetADBValue (ADB, sdaiEXPRESSSTRING, &val);		ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiEXPRESSSTRING, out val);
+//							sdaiGetADBValue (ADB, sdaiEXPRESSSTRING, &val);		IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiEXPRESSSTRING, out val);
 //
 //	sdaiINSTANCE			SdaiInstance val;									int_t val;
-//							sdaiGetADBValue (ADB, sdaiINSTANCE, &val);			ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiINSTANCE, out val);
+//							sdaiGetADBValue (ADB, sdaiINSTANCE, &val);			IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiINSTANCE, out val);
 //
 //	sdaiAGGR				SdaiAggr aggr;										int_t aggr;
-//							sdaiGetADBValue (ADB, sdaiAGGR, &aggr);				ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiAGGR, out aggr);
+//							sdaiGetADBValue (ADB, sdaiAGGR, &aggr);				IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiAGGR, out aggr);
 //
-//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();					int_t adb = 0;	//	it is important to initialize
-//							sdaiGetADBValue (ADB, sdaiADB, adb);				ifcengine.sdaiGetADBValue (ADB, ifcengine.sdaiADB, out adb);		
-//							sdaiDeleteADB (adb);
+//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();					int_t adb = IFCEngine.sdaiCreateEmptyADB();
+//							sdaiGetADBValue (ADB, sdaiADB, adb);				IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiADB, adb);
+//							...													...
+//							sdaiDeleteADB (adb);	//	optional				IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
-//							SdaiADB adb = nullptr;	//	it is important to initialize
-//							sdaiGetADBValue (ADB, sdaiADB, &adb);
+//							SdaiADB adb = nullptr;								int_t adb = 0;	//	it is important to initialize
+//							sdaiGetADBValue (ADB, sdaiADB, &adb);				IFCEngine.sdaiGetADBValue (ADB, IFCEngine.sdaiADB, out adb);
+//							...													...
+//							sdaiDeleteADB (adb);	//	optional				IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
+//
+//
+//	Table 2 - valueType can be requested depending on actual model data.
+//
+//	valueType		Works for following values in the model
+//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list
+//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .
+//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .
+//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .
+//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .
+//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .
+//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .
+//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes
+//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes
+//
+//	(Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
+//
+void						DECL * STDC	sdaiGetADBValue(
+												const SdaiADB			ADB,
+												SdaiPrimitiveType		valueType,
+												void					* value
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	SdaiInstance	sdaiGetADBValue(
+										const SdaiADB			ADB,
+										SdaiInstance			* sdaiInstance
+									)
+{
+	return	(SdaiInstance) sdaiGetADBValue(
+					ADB,
+					sdaiINSTANCE,						//	valueType
+					(void*) sdaiInstance				//	value
+				);
+}
+
+//
+//
+static	inline	SdaiInstance	sdaiGetADBValue(
+										const SdaiADB			ADB
+									)
+{
+	SdaiInstance sdaiInstance = 0;
+	return	sdaiGetADBValue(
+					ADB,
+					&sdaiInstance						//	value
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		sdaiPutADBValue                                         (https://rdf.bg/ifcdoc/index.html?topic=sdaiPutADBValue&lang=CP64)
+//				const SdaiADB			ADB									IN
+//				SdaiPrimitiveType		valueType							IN
+//				const void				* value								IN
+//
+//				void					returns
+//
+//	valueType argument to specify what type of data caller wants to put
+//	Table 1 shows type of buffer the caller should provide depending on the valueType for sdaiPutADBValue, and it works similarly for all put-functions.
+//	Note: with SDAI API it is impossible to check buffer type at compilation or execution time and this is responsibility of a caller to ensure that
+//		  requested valueType is matching with the value argument, a mismatch will lead to unpredictable results.
+//
+//
+//	Table 1 – Required value buffer depending on valueType (on the example of sdaiPutADBValue but valid for all put-functions)
+//
+//	valueType				C/C++														C#
+//
+//	sdaiINTEGER				int_t val = 123;											int_t val = 123;
+//							sdaiPutADBValue (ADB, sdaiINTEGER, &val);					IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiINTEGER, ref val);
+//
+//	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
+//							sdaiPutADBValue (ADB, sdaiREAL, &val);						IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiREAL, ref val);
+//
+//	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
+//							sdaiPutADBValue (ADB, sdaiBOOLEAN, &val);					IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiBOOLEAN, ref val);
+//
+//	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
+//							sdaiPutADBValue (ADB, sdaiLOGICAL, val);					IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiLOGICAL, val);
+//
+//	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
+//							sdaiPutADBValue (ADB, sdaiENUM, val);						IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiENUM, val);
+//
+//	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
+//							sdaiPutADBValue (ADB, sdaiBINARY, val);						IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiBINARY, val);
+//
+//	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
+//							sdaiPutADBValue (ADB, sdaiSTRING, val);						IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiSTRING, val);
+//
+//	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
+//							sdaiPutADBValue (ADB, sdaiUNICODE, val);					IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiUNICODE, val);
+//
+//	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
+//							sdaiPutADBValue (ADB, sdaiEXPRESSSTRING, val);				IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiEXPRESSSTRING, val);
+//
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiPutADBValue (ADB, sdaiINSTANCE, val);					IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiINSTANCE, val);
+//
+//	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiPutADBValue (ADB, sdaiAGGR, val);						IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiAGGR, val);
+//
+//	sdaiADB					int_t integerValue = 123;									int_t integerValue = 123;	
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiPutADBValue (ADB, sdaiADB, val);						IFCEngine.sdaiPutADBValue (ADB, IFCEngine.sdaiADB, val);	
+//							...															...
+//							sdaiDeleteADB (val);	//	optional						IFCEngine.sdaiDeleteADB (val);	//	optional
+//
+//	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
+//	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
 //
 //	valueType		Works for following values in the model
 //				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list		 $ (empty)
-//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
+//	sdaiINTEGER			Yes			 .			 .			 .			 .			 .			 .			 .			 .			 .
+//	sdaiREAL			 .			Yes			 .			 .			 .			 .			 .			 .			 .			 .
+//	sdaiNUMBER			 . 			Yes			 .			 .			 .			 .			 .			 .			 .			 .
 //	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .			 .
 //	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .			 .
 //	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .			 .
 //	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .			 .
-//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
+//	sdaiSTRING			 .			 .			 .			 .			 .			 .			Yes			 .			 .			 .
+//	sdaiUNICODE			 .			 .			 .			 .			 .			 .			Yes			 .			 .			 .
+//	sdaiEXPRESSSTRING	 .			 .			 .			 .			 .			 .			Yes			 .			 .			 .
 //	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .			 .
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
-//	Note: sdaiGetAttr, stdaiGetAttrBN, engiGetElement will success with any model data, except non-set($)
-//		  (Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
 //
-void			DECL * STDC	sdaiGetADBValue(
-									const SdaiADB			ADB,
-									SdaiPrimitiveType		valueType,
-									void					* value
-								);
+void						DECL STDC	sdaiPutADBValue(
+												const SdaiADB			ADB,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
 
 //
-//		sdaiCreateEmptyADB                                      (https://rdf.bg/ifcdoc/CP64/sdaiCreateEmptyADB.html)
+//
+static	inline	void	sdaiPutADBValue(
+								const SdaiADB			ADB,
+								SdaiPrimitiveType		valueType,
+								SdaiInstance			sdaiInstance
+							)
+{
+	assert(valueType == sdaiINSTANCE);
+	sdaiPutADBValue(
+			ADB,
+			valueType,
+			(const void*) sdaiInstance			//	value
+		);
+}
+
+//
+//
+static	inline	void	sdaiPutADBValue(
+								const SdaiADB			ADB,
+								SdaiInstance			sdaiInstance
+							)
+{
+	sdaiPutADBValue(
+			ADB,
+			sdaiINSTANCE,						//	valueType
+			(const void*) sdaiInstance			//	value
+		);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		sdaiCreateEmptyADB                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateEmptyADB&lang=CP64)
 //				SdaiADB					returns								OUT
 //
 //	Creates an empty ADB (Attribute Data Block).
 //
-SdaiADB			DECL STDC	sdaiCreateEmptyADB(
-								);
+SdaiADB						DECL STDC	sdaiCreateEmptyADB(
+											);
 
 //
-//		sdaiDeleteADB                                           (https://rdf.bg/ifcdoc/CP64/sdaiDeleteADB.html)
+//		sdaiDeleteADB                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiDeleteADB&lang=CP64)
 //				const SdaiADB			ADB									IN
 //
 //				void					returns
 //
 //	Deletes an ADB (Attribute Data Block).
 //
-void			DECL STDC	sdaiDeleteADB(
-									const SdaiADB			ADB
-								);
+void						DECL STDC	sdaiDeleteADB(
+												const SdaiADB			ADB
+											);
 
 //
-//		sdaiGetAggrByIndex                                      (https://rdf.bg/ifcdoc/CP64/sdaiGetAggrByIndex.html)
+//		sdaiGetAggrByIndex                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAggrByIndex&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				SdaiAggrIndex			index								IN
 //				SdaiPrimitiveType		valueType							IN
@@ -2960,10 +3181,15 @@ void			DECL STDC	sdaiDeleteADB(
 //		  requested valueType is matching with the value argument, a mismatch will lead to unpredictable results.
 //
 //	The Table 2 shows what valueType can be fulfilled depending on actual model data.
-//	If a get-function cannot get a value it will return 0, it may happen when model item is unset ($) or incompatible with requested valueType.
-//	To separate these cases you can use engiGetInstanceAttrType(BN), sdaiGetADBType and engiGetAggrType.
 //	On success get-function will return non-zero. More precisely, according to ISO 10303-24-2001 on success they return content of
 //	value argument (*value) for sdaiADB, sdaiAGGR, or sdaiINSTANCE or value argument itself for other types (it has no useful meaning for C#).
+//	All get-functions return NULL and set value to 0 if model data are incompatible with requested valueType.
+//	Furthermore:
+//	- for unset ($) data all get-functions return NULL and set value to 0, except when valueType = sdaiEXPRESSSTRING
+//	- for derived (*), depending on engiEnableDerivedAttributes, and except valueType = sdaiEXPRESSSTRING:
+//	   -- either calculate and follow these rues for calculated value
+//	   -- or handles it as unset ($)
+//	- if valueType = sdaiEXPRESSSTRING and data is unset ($) or derived (*), get-function will return NULL but set value to "$" or "*" respectively for any engiEnableDerivedAttributes state
 //
 //
 //	Table 1 – Required value buffer depending on valueType (on the example of sdaiGetAggrByIndex but valid for all get-functions)
@@ -2971,76 +3197,79 @@ void			DECL STDC	sdaiDeleteADB(
 //	valueType				C/C++																C#
 //
 //	sdaiINTEGER				int_t val;															int_t val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiINTEGER, &val);			ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiINTEGER, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiINTEGER, &val);			IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiINTEGER, out val);
 //
 //	sdaiREAL or sdaiNUMBER	double val;															double val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiREAL, &val);				ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiREAL, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiREAL, &val);				IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiREAL, out val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val;													bool val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiBOOLEAN, &val);			ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiBOOLEAN, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiBOOLEAN, &val);			IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiBOOLEAN, out val);
 //
 //	sdaiLOGICAL				const TCHAR* val;													string val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiLOGICAL, &val);			ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiLOGICAL, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiLOGICAL, &val);			IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiLOGICAL, out val);
 //
 //	sdaiENUM				const TCHAR* val;													string val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiENUM, &val);				ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiENUM, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiENUM, &val);				IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiENUM, out val);
 //
 //	sdaiBINARY				const TCHAR* val;													string val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiBINARY, &val);			ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiBINARY, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiBINARY, &val);			IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiBINARY, out val);
 //
 //	sdaiSTRING				const char* val;													string val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiSTRING, &val);			ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiSTRING, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiSTRING, &val);			IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiSTRING, out val);
 //
 //	sdaiUNICODE				const wchar_t* val;													string val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiUNICODE, &val);			ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiUNICODE, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiUNICODE, &val);			IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiUNICODE, out val);
 //
 //	sdaiEXPRESSSTRING		const char* val;													string val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiEXPRESSSTRING, &val);		ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiEXPRESSSTRING, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiEXPRESSSTRING, &val);		IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiEXPRESSSTRING, out val);
 //
 //	sdaiINSTANCE			SdaiInstance val;													int_t val;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiINSTANCE, &val);			ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiINSTANCE, out val);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiINSTANCE, &val);			IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiINSTANCE, out val);
 //
 //	sdaiAGGR				SdaiAggr aggr;														int_t aggr;
-//							sdaiGetAggrByIndex (aggregate, index, sdaiAGGR, &aggr);				ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiAGGR, out aggr);
+//							sdaiGetAggrByIndex (aggregate, index, sdaiAGGR, &aggr);				IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiAGGR, out aggr);
 //
-//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();									int_t adb = 0;	//	it is important to initialize
-//							sdaiGetAggrByIndex (aggregate, index, sdaiADB, adb);				ifcengine.sdaiGetAggrByIndex (aggregate, index, ifcengine.sdaiADB, out adb);		
-//							sdaiDeleteADB (adb);
+//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();									int_t adb = IFCEngine.sdaiCreateEmptyADB();
+//							sdaiGetAggrByIndex (aggregate, index, sdaiADB, adb);				IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiADB, adb);
+//							...																	...
+//							sdaiDeleteADB (adb);	//	optional								IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
-//							SdaiADB adb = nullptr;	//	it is important to initialize
-//							sdaiGetAggrByIndex (aggregate, index, sdaiADB, &adb);
+//							SdaiADB adb = nullptr;												int_t adb = 0;	//	it is important to initialize
+//							sdaiGetAggrByIndex (aggregate, index, sdaiADB, &adb);				IFCEngine.sdaiGetAggrByIndex (aggregate, index, IFCEngine.sdaiADB, out adb);
+//							...																	...
+//							sdaiDeleteADB (adb);	//	optional								IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
 //
 //	valueType		Works for following values in the model
-//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list		 $ (empty)
-//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .			 .
-//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .			 .
-//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .			 .
-//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .			 .
-//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .			 .
-//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
-//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
-//	Note: sdaiGetAttr, stdaiGetAttrBN, engiGetElement will success with any model data, except non-set($)
-//		  (Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
+//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list
+//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .
+//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .
+//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .
+//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .
+//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .
+//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .
+//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes
+//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes
 //
-void			DECL * STDC	sdaiGetAggrByIndex(
-									const SdaiAggr			aggregate,
-									SdaiAggrIndex			index,
-									SdaiPrimitiveType		valueType,
-									void					* value
-								);
+//	(Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
+//
+void						DECL * STDC	sdaiGetAggrByIndex(
+												const SdaiAggr			aggregate,
+												SdaiAggrIndex			index,
+												SdaiPrimitiveType		valueType,
+												void					* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -3082,7 +3311,7 @@ static	inline	SdaiInstance	sdaiGetAggrByIndex(
 #endif
 
 //
-//		sdaiPutAggrByIndex                                      (https://rdf.bg/ifcdoc/CP64/sdaiPutAggrByIndex.html)
+//		sdaiPutAggrByIndex                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiPutAggrByIndex&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiAggrIndex			index								IN
 //				SdaiPrimitiveType		valueType							IN
@@ -3101,48 +3330,49 @@ static	inline	SdaiInstance	sdaiGetAggrByIndex(
 //	valueType				C/C++															C#
 //
 //	sdaiINTEGER				int_t val = 123;												int_t val = 123;
-//							sdaiPutAggrByIndex (aggregate, index, sdaiINTEGER, &val);		ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiINTEGER, ref val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiINTEGER, &val);		IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;											double val = 123.456;
-//							sdaiPutAggrByIndex (aggregate, index, sdaiREAL, &val);			ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiREAL, ref val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiREAL, &val);			IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;										bool val = true;
-//							sdaiPutAggrByIndex (aggregate, index, sdaiBOOLEAN, &val);		ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiBOOLEAN, &val);		IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";											string val = "U";
-//							sdaiPutAggrByIndex (aggregate, index, sdaiLOGICAL, val);		ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiLOGICAL, val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiLOGICAL, val);		IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";								string val = "NOTDEFINED";
-//							sdaiPutAggrByIndex (aggregate, index, sdaiENUM, val);			ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiENUM, val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiENUM, val);			IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";								string val = "0123456ABC";
-//							sdaiPutAggrByIndex (aggregate, index, sdaiBINARY, val);			ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiBINARY, val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiBINARY, val);			IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";							string val = "My Simple String";
-//							sdaiPutAggrByIndex (aggregate, index, sdaiSTRING, val);			ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiSTRING, val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiSTRING, val);			IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";						string val = "Any Unicode String";
-//							sdaiPutAggrByIndex (aggregate, index, sdaiUNICODE, val);		ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiUNICODE, val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiUNICODE, val);		IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";		string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiPutAggrByIndex (aggregate, index, sdaiEXPRESSSTRING, val);	ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiEXPRESSSTRING, val);	IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");		int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiPutAggrByIndex (aggregate, index, sdaiINSTANCE, val);		ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");		int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiPutAggrByIndex (aggregate, index, sdaiINSTANCE, val);		IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);						int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);							ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiPutAggrByIndex (aggregate, index, sdaiAGGR, val);			ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);							IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiPutAggrByIndex (aggregate, index, sdaiAGGR, val);			IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;										int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);		int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");						ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiPutAggrByIndex (aggregate, index, sdaiADB, val);			ifcengine.sdaiPutAggrByIndex (aggregate, index, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);											ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);		int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");						IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiPutAggrByIndex (aggregate, index, sdaiADB, val);			IFCEngine.sdaiPutAggrByIndex (aggregate, index, IFCEngine.sdaiADB, val);	
+//							...																...
+//							sdaiDeleteADB (val);	//	optional							IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -3163,12 +3393,12 @@ static	inline	SdaiInstance	sdaiGetAggrByIndex(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiPutAggrByIndex(
-									SdaiAggr				aggregate,
-									SdaiAggrIndex			index,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiPutAggrByIndex(
+												SdaiAggr				aggregate,
+												SdaiAggrIndex			index,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -3213,35 +3443,35 @@ static	inline	void	sdaiPutAggrByIndex(
 #endif
 
 //
-//		engiGetAggrType                                         (https://rdf.bg/ifcdoc/CP64/engiGetAggrType.html)
+//		engiGetAggrType                                         (https://rdf.bg/ifcdoc/index.html?topic=engiGetAggrType&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				SdaiPrimitiveType		* aggregateType						IN / OUT
 //
 //				void					returns
 //
-//	...
+//	This call returns the type used within an aggregation according to the instance (independent of the schema definition)
 //
-void			DECL STDC	engiGetAggrType(
-									const SdaiAggr			aggregate,
-									SdaiPrimitiveType		* aggregateType
-								);
+void						DECL STDC	engiGetAggrType(
+												const SdaiAggr			aggregate,
+												SdaiPrimitiveType		* aggregateType
+											);
 
 //
-//		engiGetAggrTypex                                        (https://rdf.bg/ifcdoc/CP64/engiGetAggrTypex.html)
+//		engiGetAggrTypex                                        (https://rdf.bg/ifcdoc/index.html?topic=engiGetAggrTypex&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				SdaiPrimitiveType		* aggregateType						IN / OUT
 //
 //				void					returns
 //
-//	...
+//	This call returns the type used within an aggregation according to the instance (independent of the schema definition)
 //
-void			DECL STDC	engiGetAggrTypex(
-									const SdaiAggr			aggregate,
-									SdaiPrimitiveType		* aggregateType
-								);
+void						DECL STDC	engiGetAggrTypex(
+												const SdaiAggr			aggregate,
+												SdaiPrimitiveType		* aggregateType
+											);
 
 //
-//		sdaiGetAttr                                             (https://rdf.bg/ifcdoc/CP64/sdaiGetAttr.html)
+//		sdaiGetAttr                                             (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAttr&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAttr			attribute							IN
 //				SdaiPrimitiveType		valueType							IN
@@ -3257,10 +3487,15 @@ void			DECL STDC	engiGetAggrTypex(
 //		  requested valueType is matching with the value argument, a mismatch will lead to unpredictable results.
 //
 //	The Table 2 shows what valueType can be fulfilled depending on actual model data.
-//	If a get-function cannot get a value it will return 0, it may happen when model item is unset ($) or incompatible with requested valueType.
-//	To separate these cases you can use engiGetInstanceAttrType(BN), sdaiGetADBType and engiGetAggrType.
 //	On success get-function will return non-zero. More precisely, according to ISO 10303-24-2001 on success they return content of
 //	value argument (*value) for sdaiADB, sdaiAGGR, or sdaiINSTANCE or value argument itself for other types (it has no useful meaning for C#).
+//	All get-functions return NULL and set value to 0 if model data are incompatible with requested valueType.
+//	Furthermore:
+//	- for unset ($) data all get-functions return NULL and set value to 0, except when valueType = sdaiEXPRESSSTRING
+//	- for derived (*), depending on engiEnableDerivedAttributes, and except valueType = sdaiEXPRESSSTRING:
+//	   -- either calculate and follow these rues for calculated value
+//	   -- or handles it as unset ($)
+//	- if valueType = sdaiEXPRESSSTRING and data is unset ($) or derived (*), get-function will return NULL but set value to "$" or "*" respectively for any engiEnableDerivedAttributes state
 //
 //
 //	Table 1 – Required value buffer depending on valueType (on the example of sdaiGetAttr but valid for all get-functions)
@@ -3268,76 +3503,79 @@ void			DECL STDC	engiGetAggrTypex(
 //	valueType				C/C++															C#
 //
 //	sdaiINTEGER				int_t val;														int_t val;
-//							sdaiGetAttr (instance, attribute, sdaiINTEGER, &val);			ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiINTEGER, out val);
+//							sdaiGetAttr (instance, attribute, sdaiINTEGER, &val);			IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiINTEGER, out val);
 //
 //	sdaiREAL or sdaiNUMBER	double val;														double val;
-//							sdaiGetAttr (instance, attribute, sdaiREAL, &val);				ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiREAL, out val);
+//							sdaiGetAttr (instance, attribute, sdaiREAL, &val);				IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiREAL, out val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val;												bool val;
-//							sdaiGetAttr (instance, attribute, sdaiBOOLEAN, &val);			ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiBOOLEAN, out val);
+//							sdaiGetAttr (instance, attribute, sdaiBOOLEAN, &val);			IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiBOOLEAN, out val);
 //
 //	sdaiLOGICAL				const TCHAR* val;												string val;
-//							sdaiGetAttr (instance, attribute, sdaiLOGICAL, &val);			ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiLOGICAL, out val);
+//							sdaiGetAttr (instance, attribute, sdaiLOGICAL, &val);			IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiLOGICAL, out val);
 //
 //	sdaiENUM				const TCHAR* val;												string val;
-//							sdaiGetAttr (instance, attribute, sdaiENUM, &val);				ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiENUM, out val);
+//							sdaiGetAttr (instance, attribute, sdaiENUM, &val);				IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiENUM, out val);
 //
 //	sdaiBINARY				const TCHAR* val;												string val;
-//							sdaiGetAttr (instance, attribute, sdaiBINARY, &val);			ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiBINARY, out val);
+//							sdaiGetAttr (instance, attribute, sdaiBINARY, &val);			IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiBINARY, out val);
 //
 //	sdaiSTRING				const char* val;												string val;
-//							sdaiGetAttr (instance, attribute, sdaiSTRING, &val);			ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiSTRING, out val);
+//							sdaiGetAttr (instance, attribute, sdaiSTRING, &val);			IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiSTRING, out val);
 //
 //	sdaiUNICODE				const wchar_t* val;												string val;
-//							sdaiGetAttr (instance, attribute, sdaiUNICODE, &val);			ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiUNICODE, out val);
+//							sdaiGetAttr (instance, attribute, sdaiUNICODE, &val);			IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiUNICODE, out val);
 //
 //	sdaiEXPRESSSTRING		const char* val;												string val;
-//							sdaiGetAttr (instance, attribute, sdaiEXPRESSSTRING, &val);		ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiEXPRESSSTRING, out val);
+//							sdaiGetAttr (instance, attribute, sdaiEXPRESSSTRING, &val);		IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiEXPRESSSTRING, out val);
 //
 //	sdaiINSTANCE			SdaiInstance val;												int_t val;
-//							sdaiGetAttr (instance, attribute, sdaiINSTANCE, &val);			ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiINSTANCE, out val);
+//							sdaiGetAttr (instance, attribute, sdaiINSTANCE, &val);			IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiINSTANCE, out val);
 //
 //	sdaiAGGR				SdaiAggr aggr;													int_t aggr;
-//							sdaiGetAttr (instance, attribute, sdaiAGGR, &aggr);				ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiAGGR, out aggr);
+//							sdaiGetAttr (instance, attribute, sdaiAGGR, &aggr);				IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiAGGR, out aggr);
 //
-//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();								int_t adb = 0;	//	it is important to initialize
-//							sdaiGetAttr (instance, attribute, sdaiADB, adb);				ifcengine.sdaiGetAttr (instance, attribute, ifcengine.sdaiADB, out adb);		
-//							sdaiDeleteADB (adb);
+//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();								int_t adb = IFCEngine.sdaiCreateEmptyADB();
+//							sdaiGetAttr (instance, attribute, sdaiADB, adb);				IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiADB, adb);
+//							...																...
+//							sdaiDeleteADB (adb);	//	optional							IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
-//							SdaiADB adb = nullptr;	//	it is important to initialize
-//							sdaiGetAttr (instance, attribute, sdaiADB, &adb);
+//							SdaiADB adb = nullptr;											int_t adb = 0;	//	it is important to initialize
+//							sdaiGetAttr (instance, attribute, sdaiADB, &adb);				IFCEngine.sdaiGetAttr (instance, attribute, IFCEngine.sdaiADB, out adb);
+//							...																...
+//							sdaiDeleteADB (adb);	//	optional							IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
 //
 //	valueType		Works for following values in the model
-//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list		 $ (empty)
-//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .			 .
-//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .			 .
-//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .			 .
-//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .			 .
-//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .			 .
-//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
-//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
-//	Note: sdaiGetAttr, stdaiGetAttrBN, engiGetElement will success with any model data, except non-set($)
-//		  (Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
+//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list
+//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .
+//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .
+//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .
+//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .
+//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .
+//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .
+//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes
+//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes
 //
-void			DECL * STDC	sdaiGetAttr(
-									SdaiInstance			instance,
-									const SdaiAttr			attribute,
-									SdaiPrimitiveType		valueType,
-									void					* value
-								);
+//	(Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
+//
+void						DECL * STDC	sdaiGetAttr(
+												SdaiInstance			instance,
+												const SdaiAttr			attribute,
+												SdaiPrimitiveType		valueType,
+												void					* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -3379,7 +3617,7 @@ static	inline	SdaiInstance	sdaiGetAttr(
 #endif
 
 //
-//		sdaiGetAttrBN                                           (https://rdf.bg/ifcdoc/CP64/sdaiGetAttrBN.html)
+//		sdaiGetAttrBN                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAttrBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //				SdaiPrimitiveType		valueType							IN
@@ -3395,10 +3633,15 @@ static	inline	SdaiInstance	sdaiGetAttr(
 //		  requested valueType is matching with the value argument, a mismatch will lead to unpredictable results.
 //
 //	The Table 2 shows what valueType can be fulfilled depending on actual model data.
-//	If a get-function cannot get a value it will return 0, it may happen when model item is unset ($) or incompatible with requested valueType.
-//	To separate these cases you can use engiGetInstanceAttrType(BN), sdaiGetADBType and engiGetAggrType.
 //	On success get-function will return non-zero. More precisely, according to ISO 10303-24-2001 on success they return content of
 //	value argument (*value) for sdaiADB, sdaiAGGR, or sdaiINSTANCE or value argument itself for other types (it has no useful meaning for C#).
+//	All get-functions return NULL and set value to 0 if model data are incompatible with requested valueType.
+//	Furthermore:
+//	- for unset ($) data all get-functions return NULL and set value to 0, except when valueType = sdaiEXPRESSSTRING
+//	- for derived (*), depending on engiEnableDerivedAttributes, and except valueType = sdaiEXPRESSSTRING:
+//	   -- either calculate and follow these rues for calculated value
+//	   -- or handles it as unset ($)
+//	- if valueType = sdaiEXPRESSSTRING and data is unset ($) or derived (*), get-function will return NULL but set value to "$" or "*" respectively for any engiEnableDerivedAttributes state
 //
 //
 //	Table 1 – Required value buffer depending on valueType (on the example of sdaiGetAttrBN but valid for all get-functions)
@@ -3406,69 +3649,72 @@ static	inline	SdaiInstance	sdaiGetAttr(
 //	valueType				C/C++																C#
 //
 //	sdaiINTEGER				int_t val;															int_t val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiINTEGER, &val);			ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiINTEGER, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiINTEGER, &val);			IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiINTEGER, out val);
 //
 //	sdaiREAL or sdaiNUMBER	double val;															double val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiREAL, &val);				ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiREAL, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiREAL, &val);				IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiREAL, out val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val;													bool val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiBOOLEAN, &val);			ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiBOOLEAN, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiBOOLEAN, &val);			IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiBOOLEAN, out val);
 //
 //	sdaiLOGICAL				const TCHAR* val;													string val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiLOGICAL, &val);			ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiLOGICAL, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiLOGICAL, &val);			IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiLOGICAL, out val);
 //
 //	sdaiENUM				const TCHAR* val;													string val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiENUM, &val);				ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiENUM, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiENUM, &val);				IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiENUM, out val);
 //
 //	sdaiBINARY				const TCHAR* val;													string val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiBINARY, &val);				ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiBINARY, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiBINARY, &val);				IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiBINARY, out val);
 //
 //	sdaiSTRING				const char* val;													string val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiSTRING, &val);				ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiSTRING, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiSTRING, &val);				IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiSTRING, out val);
 //
 //	sdaiUNICODE				const wchar_t* val;													string val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiUNICODE, &val);			ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiUNICODE, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiUNICODE, &val);			IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiUNICODE, out val);
 //
 //	sdaiEXPRESSSTRING		const char* val;													string val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiEXPRESSSTRING, &val);		ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiEXPRESSSTRING, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiEXPRESSSTRING, &val);		IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiEXPRESSSTRING, out val);
 //
 //	sdaiINSTANCE			SdaiInstance val;													int_t val;
-//							sdaiGetAttrBN (instance, "attrName", sdaiINSTANCE, &val);			ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiINSTANCE, out val);
+//							sdaiGetAttrBN (instance, "attrName", sdaiINSTANCE, &val);			IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiINSTANCE, out val);
 //
 //	sdaiAGGR				SdaiAggr aggr;														int_t aggr;
-//							sdaiGetAttrBN (instance, "attrName", sdaiAGGR, &aggr);				ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiAGGR, out aggr);
+//							sdaiGetAttrBN (instance, "attrName", sdaiAGGR, &aggr);				IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiAGGR, out aggr);
 //
-//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();									int_t adb = 0;	//	it is important to initialize
-//							sdaiGetAttrBN (instance, "attrName", sdaiADB, adb);					ifcengine.sdaiGetAttrBN (instance, "attrName", ifcengine.sdaiADB, out adb);		
-//							sdaiDeleteADB (adb);
+//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();									int_t adb = IFCEngine.sdaiCreateEmptyADB();
+//							sdaiGetAttrBN (instance, "attrName", sdaiADB, adb);					IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiADB, adb);
+//							...																	...
+//							sdaiDeleteADB (adb);	//	optional								IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
-//							SdaiADB adb = nullptr;	//	it is important to initialize
-//							sdaiGetAttrBN (instance, "attrName", sdaiADB, &adb);
+//							SdaiADB adb = nullptr;												int_t adb = 0;	//	it is important to initialize
+//							sdaiGetAttrBN (instance, "attrName", sdaiADB, &adb);				IFCEngine.sdaiGetAttrBN (instance, "attrName", IFCEngine.sdaiADB, out adb);
+//							...																	...
+//							sdaiDeleteADB (adb);	//	optional								IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
 //
 //	valueType		Works for following values in the model
-//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list		 $ (empty)
-//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .			 .
-//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .			 .
-//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .			 .
-//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .			 .
-//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .			 .
-//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
-//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
-//	Note: sdaiGetAttr, stdaiGetAttrBN, engiGetElement will success with any model data, except non-set($)
-//		  (Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
+//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list
+//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .
+//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .
+//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .
+//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .
+//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .
+//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .
+//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes
+//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes
+//
+//	(Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
 //
 //	Technically sdaiGetAttrBN will transform into the following call
 //		sdaiGetAttr(
@@ -3483,12 +3729,12 @@ static	inline	SdaiInstance	sdaiGetAttr(
 //				value
 //			);
 //
-void			DECL * STDC	sdaiGetAttrBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName,
-									SdaiPrimitiveType		valueType,
-									void					* value
-								);
+void						DECL * STDC	sdaiGetAttrBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName,
+												SdaiPrimitiveType		valueType,
+												void					* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -3575,7 +3821,7 @@ static	inline	SdaiInstance	sdaiGetAttrBN(
 #endif
 
 //
-//		sdaiGetAttrBNUnicode                                    (https://rdf.bg/ifcdoc/CP64/sdaiGetAttrBNUnicode.html)
+//		sdaiGetAttrBNUnicode                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAttrBNUnicode&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //				unsigned char			* buffer							IN / OUT
@@ -3585,12 +3831,12 @@ static	inline	SdaiInstance	sdaiGetAttrBN(
 //
 //	...
 //
-int_t			DECL STDC	sdaiGetAttrBNUnicode(
-									SdaiInstance			instance,
-									SdaiString				attributeName,
-									unsigned char			* buffer,
-									int_t					bufferLength
-								);
+int_t						DECL STDC	sdaiGetAttrBNUnicode(
+												SdaiInstance			instance,
+												SdaiString				attributeName,
+												unsigned char			* buffer,
+												int_t					bufferLength
+											);
 
 #ifdef __cplusplus
 	}
@@ -3618,7 +3864,7 @@ static	inline	int_t	sdaiGetAttrBNUnicode(
 #endif
 
 //
-//		sdaiGetStringAttrBN                                     (https://rdf.bg/ifcdoc/CP64/sdaiGetStringAttrBN.html)
+//		sdaiGetStringAttrBN                                     (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetStringAttrBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //
@@ -3643,10 +3889,10 @@ static	inline	int_t	sdaiGetAttrBNUnicode(
 //			);
 //		return	rValue;
 //
-char			DECL * STDC	sdaiGetStringAttrBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName
-								);
+char						DECL * STDC	sdaiGetStringAttrBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -3670,7 +3916,7 @@ static	inline	char	* sdaiGetStringAttrBN(
 #endif
 
 //
-//		sdaiGetInstanceAttrBN                                   (https://rdf.bg/ifcdoc/CP64/sdaiGetInstanceAttrBN.html)
+//		sdaiGetInstanceAttrBN                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetInstanceAttrBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //
@@ -3695,10 +3941,10 @@ static	inline	char	* sdaiGetStringAttrBN(
 //			);
 //		return	inst;
 //
-SdaiInstance	DECL STDC	sdaiGetInstanceAttrBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName
-								);
+SdaiInstance				DECL STDC	sdaiGetInstanceAttrBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -3722,7 +3968,7 @@ static	inline	SdaiInstance	sdaiGetInstanceAttrBN(
 #endif
 
 //
-//		sdaiGetAggregationAttrBN                                (https://rdf.bg/ifcdoc/CP64/sdaiGetAggregationAttrBN.html)
+//		sdaiGetAggregationAttrBN                                (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAggregationAttrBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //
@@ -3747,10 +3993,10 @@ static	inline	SdaiInstance	sdaiGetInstanceAttrBN(
 //			);
 //		return	aggr;
 //
-SdaiAggr		DECL STDC	sdaiGetAggregationAttrBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName
-								);
+SdaiAggr					DECL STDC	sdaiGetAggregationAttrBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -3774,7 +4020,7 @@ static	inline	SdaiAggr	sdaiGetAggregationAttrBN(
 #endif
 
 //
-//		sdaiGetAttrDefinition                                   (https://rdf.bg/ifcdoc/CP64/sdaiGetAttrDefinition.html)
+//		sdaiGetAttrDefinition                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAttrDefinition&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
@@ -3782,10 +4028,10 @@ static	inline	SdaiAggr	sdaiGetAggregationAttrBN(
 //
 //	...
 //
-SdaiAttr		DECL STDC	sdaiGetAttrDefinition(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+SdaiAttr					DECL STDC	sdaiGetAttrDefinition(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -3809,32 +4055,34 @@ static	inline	SdaiAttr	sdaiGetAttrDefinition(
 #endif
 
 //
-//		engiGetAttrTraits                                       (https://rdf.bg/ifcdoc/CP64/engiGetAttrTraits.html)
+//		engiGetAttrTraits                                       (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrTraits&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //				SdaiString				* name								IN / OUT
 //				SdaiEntity				* definingEntity					IN / OUT
 //				SdaiBoolean				* isExplicit						IN / OUT
 //				SdaiBoolean				* isInverse							IN / OUT
-//				enum_express_attr_type	* attrType							IN / OUT
+//				enum_express_data_type	* attrType							IN / OUT
 //				SdaiEntity				* domainEntity						IN / OUT
 //				SchemaAggr				* aggregationDefinition				IN / OUT
 //				SdaiBoolean				* isOptional						IN / OUT
 //
 //				void					returns
 //
-//	...
+//	The function returns information how the attribute is declared in the schema.
+//	'attribute' may by a base declaration received by sdaiGetAttrDefinition, engiGetEntityAttributeByIterator, etc. or redeclaration by engiGetAttrRedeclarationByIterator.
+//	'definingEntity' is the entity which declares or re-decelerates the attribute.
 //
-void			DECL STDC	engiGetAttrTraits(
-									const SdaiAttr			attribute,
-									SdaiString				* name,
-									SdaiEntity				* definingEntity,
-									SdaiBoolean				* isExplicit,
-									SdaiBoolean				* isInverse,
-									enum_express_attr_type	* attrType,
-									SdaiEntity				* domainEntity,
-									SchemaAggr				* aggregationDefinition,
-									SdaiBoolean				* isOptional
-								);
+void						DECL STDC	engiGetAttrTraits(
+												const SdaiAttr			attribute,
+												SdaiString				* name,
+												SdaiEntity				* definingEntity,
+												SdaiBoolean				* isExplicit,
+												SdaiBoolean				* isInverse,
+												enum_express_data_type	* attrType,
+												SdaiEntity				* domainEntity,
+												SchemaAggr				* aggregationDefinition,
+												SdaiBoolean				* isOptional
+											);
 
 #ifdef __cplusplus
 	}
@@ -3848,7 +4096,7 @@ static	inline	void	engiGetAttrTraits(
 								SdaiEntity				* definingEntity,
 								SdaiBoolean				* isExplicit,
 								SdaiBoolean				* isInverse,
-								enum_express_attr_type	* attrType,
+								enum_express_data_type	* attrType,
 								SdaiEntity				* domainEntity,
 								SchemaAggr				* aggregationDefinition,
 								SdaiBoolean				* isOptional
@@ -3872,43 +4120,96 @@ static	inline	void	engiGetAttrTraits(
 #endif
 
 //
-//		engiGetAttrName                                         (https://rdf.bg/ifcdoc/CP64/engiGetAttrName.html)
+//		engiGetAttrName                                         (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrName&lang=CP64)
 //				const SdaiAttr			attribute							IN
+//				SdaiPrimitiveType		valueType							IN
+//				SdaiString				* attributeName						IN / OUT
 //
 //				SdaiString				returns								OUT
 //
-//	...
+//	This call can be used to get the name of the given attribute.
 //
-SdaiString		DECL STDC	engiGetAttrName(
-									const SdaiAttr			attribute
-								);
+SdaiString					DECL STDC	engiGetAttrName(
+												const SdaiAttr			attribute,
+												SdaiPrimitiveType		valueType,
+												SdaiString				* attributeName
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
 
 //
-//		engiGetAttrDefiningEntity                               (https://rdf.bg/ifcdoc/CP64/engiGetAttrDefiningEntity.html)
+//
+static	inline	SdaiString	engiGetAttrName(
+									const SdaiAttr			attribute,
+									SdaiPrimitiveType		valueType,
+									char					** attributeName
+								)
+{
+	return	engiGetAttrName(
+					attribute,
+					valueType,
+					(SdaiString*) attributeName
+				);
+}
+
+//
+//
+static	inline	SdaiString	engiGetAttrName(
+									const SdaiAttr			attribute,
+									SdaiPrimitiveType		valueType
+								)
+{
+	return	engiGetAttrName(
+					attribute,
+					valueType,
+					(SdaiString*) nullptr				//	attributeName
+				);
+}
+
+//
+//
+static	inline	SdaiString	engiGetAttrName(
+									const SdaiAttr			attribute
+								)
+{
+	return	engiGetAttrName(
+					attribute,
+					sdaiSTRING							//	valueType
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		engiGetAttrDefiningEntity                               (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrDefiningEntity&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				SdaiEntity				returns								OUT
 //
 //	...
 //
-SdaiEntity		DECL STDC	engiGetAttrDefiningEntity(
-									const SdaiAttr			attribute
-								);
+SdaiEntity					DECL STDC	engiGetAttrDefiningEntity(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiIsAttrExplicit                                      (https://rdf.bg/ifcdoc/CP64/engiIsAttrExplicit.html)
+//		engiIsAttrExplicit                                      (https://rdf.bg/ifcdoc/index.html?topic=engiIsAttrExplicit&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				SdaiBoolean				returns								OUT
 //
 //	...
 //
-SdaiBoolean		DECL STDC	engiIsAttrExplicit(
-									const SdaiAttr			attribute
-								);
+SdaiBoolean					DECL STDC	engiIsAttrExplicit(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiIsAttrExplicitBN                                    (https://rdf.bg/ifcdoc/CP64/engiIsAttrExplicitBN.html)
+//		engiIsAttrExplicitBN                                    (https://rdf.bg/ifcdoc/index.html?topic=engiIsAttrExplicitBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
@@ -3916,10 +4217,10 @@ SdaiBoolean		DECL STDC	engiIsAttrExplicit(
 //
 //	...
 //
-SdaiBoolean		DECL STDC	engiIsAttrExplicitBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+SdaiBoolean					DECL STDC	engiIsAttrExplicitBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -3943,43 +4244,43 @@ static	inline	SdaiBoolean	engiIsAttrExplicitBN(
 #endif
 
 //
-//		sdaiGetInstanceModel                                    (https://rdf.bg/ifcdoc/CP64/sdaiGetInstanceModel.html)
+//		sdaiGetInstanceModel                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetInstanceModel&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				SdaiModel				returns								OUT
 //
 //	Returns the model based on an instance.
 //
-SdaiModel		DECL STDC	sdaiGetInstanceModel(
-									SdaiInstance			instance
-								);
+SdaiModel					DECL STDC	sdaiGetInstanceModel(
+												SdaiInstance			instance
+											);
 
 //
-//		sdaiGetInstanceType                                     (https://rdf.bg/ifcdoc/CP64/sdaiGetInstanceType.html)
+//		sdaiGetInstanceType                                     (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetInstanceType&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				SdaiEntity				returns								OUT
 //
 //	Returns the entity based on an instance.
 //
-SdaiEntity		DECL STDC	sdaiGetInstanceType(
-									SdaiInstance			instance
-								);
+SdaiEntity					DECL STDC	sdaiGetInstanceType(
+												SdaiInstance			instance
+											);
 
 //
-//		sdaiGetMemberCount                                      (https://rdf.bg/ifcdoc/CP64/sdaiGetMemberCount.html)
+//		sdaiGetMemberCount                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetMemberCount&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //
 //				SdaiInteger				returns								OUT
 //
-//	...
+//	Returns the number of elements within an aggregation.
 //
-SdaiInteger		DECL STDC	sdaiGetMemberCount(
-									SdaiAggr				aggregate
-								);
+SdaiInteger					DECL STDC	sdaiGetMemberCount(
+												SdaiAggr				aggregate
+											);
 
 //
-//		sdaiIsKindOf                                            (https://rdf.bg/ifcdoc/CP64/sdaiIsKindOf.html)
+//		sdaiIsKindOf                                            (https://rdf.bg/ifcdoc/index.html?topic=sdaiIsKindOf&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiEntity				entity								IN
 //
@@ -3987,13 +4288,13 @@ SdaiInteger		DECL STDC	sdaiGetMemberCount(
 //
 //	This call checks if an instance is a type of a certain given entity.
 //
-int_t			DECL STDC	sdaiIsKindOf(
-									SdaiInstance			instance,
-									SdaiEntity				entity
-								);
+int_t						DECL STDC	sdaiIsKindOf(
+												SdaiInstance			instance,
+												SdaiEntity				entity
+											);
 
 //
-//		sdaiIsKindOfBN                                          (https://rdf.bg/ifcdoc/CP64/sdaiIsKindOfBN.html)
+//		sdaiIsKindOfBN                                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiIsKindOfBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				entityName							IN
 //
@@ -4013,10 +4314,10 @@ int_t			DECL STDC	sdaiIsKindOf(
 //						entityName
 //			);
 //
-int_t			DECL STDC	sdaiIsKindOfBN(
-									SdaiInstance			instance,
-									SdaiString				entityName
-								);
+int_t						DECL STDC	sdaiIsKindOfBN(
+												SdaiInstance			instance,
+												SdaiString				entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -4040,7 +4341,7 @@ static	inline	int_t	sdaiIsKindOfBN(
 #endif
 
 //
-//		engiGetAttrType                                         (https://rdf.bg/ifcdoc/CP64/engiGetAttrType.html)
+//		engiGetAttrType                                         (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrType&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				SdaiPrimitiveType		returns								OUT
@@ -4053,14 +4354,16 @@ static	inline	int_t	sdaiIsKindOfBN(
 //	In case of SELECT and sdaiINSTANCE, return value will be combined with engiTypeFlagAggrOption if some options are aggregation
 //	or engiTypeFlagAggr if all options are aggregations of instances
 //
+//	Comparing with engiGetExpressAttrType this function drills down into defined type to find base primitive type.
+//
 //	It works for explicit and inverse attributes
 //
-SdaiPrimitiveType	DECL STDC	engiGetAttrType(
-									const SdaiAttr			attribute
-								);
+SdaiPrimitiveType			DECL STDC	engiGetAttrType(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiGetAttrTypeBN                                       (https://rdf.bg/ifcdoc/CP64/engiGetAttrTypeBN.html)
+//		engiGetAttrTypeBN                                       (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrTypeBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
@@ -4076,10 +4379,10 @@ SdaiPrimitiveType	DECL STDC	engiGetAttrType(
 //					)
 //			);
 //
-SdaiPrimitiveType	DECL STDC	engiGetAttrTypeBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+SdaiPrimitiveType			DECL STDC	engiGetAttrTypeBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -4103,23 +4406,48 @@ static	inline	SdaiPrimitiveType	engiGetAttrTypeBN(
 #endif
 
 //
-//		engiGetInstanceAttrType                                 (https://rdf.bg/ifcdoc/CP64/engiGetInstanceAttrType.html)
+//		engiGetExpressAttrType                                  (https://rdf.bg/ifcdoc/index.html?topic=engiGetExpressAttrType&lang=CP64)
+//				const SdaiAttr			attribute							IN
+//
+//				enum_express_data_type	returns								OUT
+//
+//	...
+//
+enum_express_data_type		DECL STDC	engiGetExpressAttrType(
+												const SdaiAttr			attribute
+											);
+
+//
+//		engiGetAttrAggregation                                  (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrAggregation&lang=CP64)
+//				const SdaiAttr			attribute							IN
+//
+//				SchemaAggr				returns								OUT
+//
+//	...
+//
+SchemaAggr					DECL STDC	engiGetAttrAggregation(
+												const SdaiAttr			attribute
+											);
+
+//
+//		engiGetInstanceAttrType                                 (https://rdf.bg/ifcdoc/index.html?topic=engiGetInstanceAttrType&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAttr			attribute							IN
 //
 //				SdaiPrimitiveType		returns								OUT
 //
-//	Returns SDAI type for actual data stored in the instance for the attribute.
+//	Returns SDAI type for actual data stored in the instance for the attribute,
+//	compare with engiGetAttrType that returns type according to schema.
 //	It may be primitive type, sdaiAGGR or sdaiADB.
 //	Returns 0 for $ and *.
 //
-SdaiPrimitiveType	DECL STDC	engiGetInstanceAttrType(
-									SdaiInstance			instance,
-									const SdaiAttr			attribute
-								);
+SdaiPrimitiveType			DECL STDC	engiGetInstanceAttrType(
+												SdaiInstance			instance,
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiGetInstanceAttrTypeBN                               (https://rdf.bg/ifcdoc/CP64/engiGetInstanceAttrTypeBN.html)
+//		engiGetInstanceAttrTypeBN                               (https://rdf.bg/ifcdoc/index.html?topic=engiGetInstanceAttrTypeBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //
@@ -4138,10 +4466,10 @@ SdaiPrimitiveType	DECL STDC	engiGetInstanceAttrType(
 //					)
 //			);
 //
-SdaiPrimitiveType	DECL STDC	engiGetInstanceAttrTypeBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName
-								);
+SdaiPrimitiveType			DECL STDC	engiGetInstanceAttrTypeBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -4165,7 +4493,7 @@ static	inline	SdaiPrimitiveType	engiGetInstanceAttrTypeBN(
 #endif
 
 //
-//		sdaiIsInstanceOf                                        (https://rdf.bg/ifcdoc/CP64/sdaiIsInstanceOf.html)
+//		sdaiIsInstanceOf                                        (https://rdf.bg/ifcdoc/index.html?topic=sdaiIsInstanceOf&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiEntity				entity								IN
 //
@@ -4173,13 +4501,13 @@ static	inline	SdaiPrimitiveType	engiGetInstanceAttrTypeBN(
 //
 //	This call checks if an instance is an exact instance of a given entity.
 //
-int_t			DECL STDC	sdaiIsInstanceOf(
-									SdaiInstance			instance,
-									SdaiEntity				entity
-								);
+int_t						DECL STDC	sdaiIsInstanceOf(
+												SdaiInstance			instance,
+												SdaiEntity				entity
+											);
 
 //
-//		sdaiIsInstanceOfBN                                      (https://rdf.bg/ifcdoc/CP64/sdaiIsInstanceOfBN.html)
+//		sdaiIsInstanceOfBN                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiIsInstanceOfBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				entityName							IN
 //
@@ -4200,10 +4528,10 @@ int_t			DECL STDC	sdaiIsInstanceOf(
 //					)
 //			);
 //
-int_t			DECL STDC	sdaiIsInstanceOfBN(
-									SdaiInstance			instance,
-									SdaiString				entityName
-								);
+int_t						DECL STDC	sdaiIsInstanceOfBN(
+												SdaiInstance			instance,
+												SdaiString				entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -4227,7 +4555,7 @@ static	inline	int_t	sdaiIsInstanceOfBN(
 #endif
 
 //
-//		sdaiIsEqual                                             (https://rdf.bg/ifcdoc/CP64/sdaiIsEqual.html)
+//		sdaiIsEqual                                             (https://rdf.bg/ifcdoc/index.html?topic=sdaiIsEqual&lang=CP64)
 //				SdaiInstance			instanceI							IN
 //				SdaiInstance			instanceII							IN
 //
@@ -4235,13 +4563,13 @@ static	inline	int_t	sdaiIsInstanceOfBN(
 //
 //	...
 //
-bool			DECL STDC	sdaiIsEqual(
-									SdaiInstance			instanceI,
-									SdaiInstance			instanceII
-								);
+bool						DECL STDC	sdaiIsEqual(
+												SdaiInstance			instanceI,
+												SdaiInstance			instanceII
+											);
 
 //
-//		sdaiValidateAttribute                                   (https://rdf.bg/ifcdoc/CP64/sdaiValidateAttribute.html)
+//		sdaiValidateAttribute                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiValidateAttribute&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAttr			attribute							IN
 //
@@ -4249,13 +4577,13 @@ bool			DECL STDC	sdaiIsEqual(
 //
 //	...
 //
-int_t			DECL STDC	sdaiValidateAttribute(
-									SdaiInstance			instance,
-									const SdaiAttr			attribute
-								);
+int_t						DECL STDC	sdaiValidateAttribute(
+												SdaiInstance			instance,
+												const SdaiAttr			attribute
+											);
 
 //
-//		sdaiValidateAttributeBN                                 (https://rdf.bg/ifcdoc/CP64/sdaiValidateAttributeBN.html)
+//		sdaiValidateAttributeBN                                 (https://rdf.bg/ifcdoc/index.html?topic=sdaiValidateAttributeBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //
@@ -4272,10 +4600,10 @@ int_t			DECL STDC	sdaiValidateAttribute(
 //					)
 //			);
 //
-int_t			DECL STDC	sdaiValidateAttributeBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName
-								);
+int_t						DECL STDC	sdaiValidateAttributeBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -4299,31 +4627,31 @@ static	inline	int_t	sdaiValidateAttributeBN(
 #endif
 
 //
-//		engiGetInstanceClassInfo                                (https://rdf.bg/ifcdoc/CP64/engiGetInstanceClassInfo.html)
+//		engiGetInstanceClassInfo                                (https://rdf.bg/ifcdoc/index.html?topic=engiGetInstanceClassInfo&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				char					* returns							OUT
 //
 //	...
 //
-char			DECL * STDC	engiGetInstanceClassInfo(
-									SdaiInstance			instance
-								);
+char						DECL * STDC	engiGetInstanceClassInfo(
+												SdaiInstance			instance
+											);
 
 //
-//		engiGetInstanceClassInfoUC                              (https://rdf.bg/ifcdoc/CP64/engiGetInstanceClassInfoUC.html)
+//		engiGetInstanceClassInfoUC                              (https://rdf.bg/ifcdoc/index.html?topic=engiGetInstanceClassInfoUC&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				char					* returns							OUT
 //
 //	...
 //
-char			DECL * STDC	engiGetInstanceClassInfoUC(
-									SdaiInstance			instance
-								);
+char						DECL * STDC	engiGetInstanceClassInfoUC(
+												SdaiInstance			instance
+											);
 
 //
-//		engiGetInstanceMetaInfo                                 (https://rdf.bg/ifcdoc/CP64/engiGetInstanceMetaInfo.html)
+//		engiGetInstanceMetaInfo                                 (https://rdf.bg/ifcdoc/index.html?topic=engiGetInstanceMetaInfo&lang=CP64)
 //				SdaiInstance			instance							IN
 //				int_t					* localId							IN / OUT
 //				SdaiString				* entityName						IN / OUT
@@ -4333,12 +4661,12 @@ char			DECL * STDC	engiGetInstanceClassInfoUC(
 //
 //	...
 //
-int_t			DECL STDC	engiGetInstanceMetaInfo(
-									SdaiInstance			instance,
-									int_t					* localId,
-									SdaiString				* entityName,
-									SdaiString				* entityNameUC
-								);
+int_t						DECL STDC	engiGetInstanceMetaInfo(
+												SdaiInstance			instance,
+												int_t					* localId,
+												SdaiString				* entityName,
+												SdaiString				* entityNameUC
+											);
 
 #ifdef __cplusplus
 	}
@@ -4366,7 +4694,7 @@ static	inline	int_t	engiGetInstanceMetaInfo(
 #endif
 
 //
-//		sdaiFindInstanceUsers                                   (https://rdf.bg/ifcdoc/CP64/sdaiFindInstanceUsers.html)
+//		sdaiFindInstanceUsers                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiFindInstanceUsers&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiNPL					domain								IN
 //				SdaiNPL					resultList							IN
@@ -4376,14 +4704,14 @@ static	inline	int_t	engiGetInstanceMetaInfo(
 //	The function returns the identifiers of all the entity instances in the defined domain
 //	that reference the specified entity instance.
 //
-SdaiNPL			DECL STDC	sdaiFindInstanceUsers(
-									SdaiInstance			instance,
-									SdaiNPL					domain,
-									SdaiNPL					resultList
-								);
+SdaiNPL						DECL STDC	sdaiFindInstanceUsers(
+												SdaiInstance			instance,
+												SdaiNPL					domain,
+												SdaiNPL					resultList
+											);
 
 //
-//		sdaiFindInstanceUsedIn                                  (https://rdf.bg/ifcdoc/CP64/sdaiFindInstanceUsedIn.html)
+//		sdaiFindInstanceUsedIn                                  (https://rdf.bg/ifcdoc/index.html?topic=sdaiFindInstanceUsedIn&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiAttr				role								IN
 //				SdaiNPL					domain								IN
@@ -4394,15 +4722,15 @@ SdaiNPL			DECL STDC	sdaiFindInstanceUsers(
 //	The function returns the identifiers of all the entity instances in the defined domain
 //	that reference the specified entity instance by the specified attribute (role).
 //
-SdaiNPL			DECL STDC	sdaiFindInstanceUsedIn(
-									SdaiInstance			instance,
-									SdaiAttr				role,
-									SdaiNPL					domain,
-									SdaiNPL					resultList
-								);
+SdaiNPL						DECL STDC	sdaiFindInstanceUsedIn(
+												SdaiInstance			instance,
+												SdaiAttr				role,
+												SdaiNPL					domain,
+												SdaiNPL					resultList
+											);
 
 //
-//		sdaiFindInstanceUsedInBN                                (https://rdf.bg/ifcdoc/CP64/sdaiFindInstanceUsedInBN.html)
+//		sdaiFindInstanceUsedInBN                                (https://rdf.bg/ifcdoc/index.html?topic=sdaiFindInstanceUsedInBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				roleName							IN
 //				SdaiNPL					domain								IN
@@ -4426,12 +4754,12 @@ SdaiNPL			DECL STDC	sdaiFindInstanceUsedIn(
 //				resultList
 //			);
 //
-SdaiNPL			DECL STDC	sdaiFindInstanceUsedInBN(
-									SdaiInstance			instance,
-									SdaiString				roleName,
-									SdaiNPL					domain,
-									SdaiNPL					resultList
-								);
+SdaiNPL						DECL STDC	sdaiFindInstanceUsedInBN(
+												SdaiInstance			instance,
+												SdaiString				roleName,
+												SdaiNPL					domain,
+												SdaiNPL					resultList
+											);
 
 #ifdef __cplusplus
 	}
@@ -4463,7 +4791,7 @@ static	inline	SdaiNPL	sdaiFindInstanceUsedInBN(
 #endif
 
 //
-//		sdaiPrepend                                             (https://rdf.bg/ifcdoc/CP64/sdaiPrepend.html)
+//		sdaiPrepend                                             (https://rdf.bg/ifcdoc/index.html?topic=sdaiPrepend&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
@@ -4481,48 +4809,49 @@ static	inline	SdaiNPL	sdaiFindInstanceUsedInBN(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiPrepend (aggregate, sdaiINTEGER, &val);					ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiINTEGER, ref val);
+//							sdaiPrepend (aggregate, sdaiINTEGER, &val);					IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiPrepend (aggregate, sdaiREAL, &val);					ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiREAL, ref val);
+//							sdaiPrepend (aggregate, sdaiREAL, &val);					IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiPrepend (aggregate, sdaiBOOLEAN, &val);					ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiPrepend (aggregate, sdaiBOOLEAN, &val);					IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiPrepend (aggregate, sdaiLOGICAL, val);					ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiLOGICAL, val);
+//							sdaiPrepend (aggregate, sdaiLOGICAL, val);					IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiPrepend (aggregate, sdaiENUM, val);						ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiENUM, val);
+//							sdaiPrepend (aggregate, sdaiENUM, val);						IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiPrepend (aggregate, sdaiBINARY, val);					ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiBINARY, val);
+//							sdaiPrepend (aggregate, sdaiBINARY, val);					IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiPrepend (aggregate, sdaiSTRING, val);					ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiSTRING, val);
+//							sdaiPrepend (aggregate, sdaiSTRING, val);					IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiPrepend (aggregate, sdaiUNICODE, val);					ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiUNICODE, val);
+//							sdaiPrepend (aggregate, sdaiUNICODE, val);					IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiPrepend (aggregate, sdaiEXPRESSSTRING, val);			ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiPrepend (aggregate, sdaiEXPRESSSTRING, val);			IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiPrepend (aggregate, sdaiINSTANCE, val);					ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiPrepend (aggregate, sdaiINSTANCE, val);					IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);						ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiPrepend (aggregate, sdaiAGGR, val);						ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiPrepend (aggregate, sdaiAGGR, val);						IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;									int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiPrepend (aggregate, sdaiADB, val);						ifcengine.sdaiPrepend (aggregate, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);										ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiPrepend (aggregate, sdaiADB, val);						IFCEngine.sdaiPrepend (aggregate, IFCEngine.sdaiADB, val);	
+//							...															...
+//							sdaiDeleteADB (val);	//	optional						IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -4543,11 +4872,11 @@ static	inline	SdaiNPL	sdaiFindInstanceUsedInBN(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiPrepend(
-									const SdaiAggr			aggregate,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiPrepend(
+												const SdaiAggr			aggregate,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -4588,7 +4917,7 @@ static	inline	void	sdaiPrepend(
 #endif
 
 //
-//		sdaiAppend                                              (https://rdf.bg/ifcdoc/CP64/sdaiAppend.html)
+//		sdaiAppend                                              (https://rdf.bg/ifcdoc/index.html?topic=sdaiAppend&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
@@ -4606,48 +4935,49 @@ static	inline	void	sdaiPrepend(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiAppend (aggregate, sdaiINTEGER, &val);					ifcengine.sdaiAppend (aggregate, ifcengine.sdaiINTEGER, ref val);
+//							sdaiAppend (aggregate, sdaiINTEGER, &val);					IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiAppend (aggregate, sdaiREAL, &val);						ifcengine.sdaiAppend (aggregate, ifcengine.sdaiREAL, ref val);
+//							sdaiAppend (aggregate, sdaiREAL, &val);						IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiAppend (aggregate, sdaiBOOLEAN, &val);					ifcengine.sdaiAppend (aggregate, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiAppend (aggregate, sdaiBOOLEAN, &val);					IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiAppend (aggregate, sdaiLOGICAL, val);					ifcengine.sdaiAppend (aggregate, ifcengine.sdaiLOGICAL, val);
+//							sdaiAppend (aggregate, sdaiLOGICAL, val);					IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiAppend (aggregate, sdaiENUM, val);						ifcengine.sdaiAppend (aggregate, ifcengine.sdaiENUM, val);
+//							sdaiAppend (aggregate, sdaiENUM, val);						IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiAppend (aggregate, sdaiBINARY, val);					ifcengine.sdaiAppend (aggregate, ifcengine.sdaiBINARY, val);
+//							sdaiAppend (aggregate, sdaiBINARY, val);					IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiAppend (aggregate, sdaiSTRING, val);					ifcengine.sdaiAppend (aggregate, ifcengine.sdaiSTRING, val);
+//							sdaiAppend (aggregate, sdaiSTRING, val);					IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiAppend (aggregate, sdaiUNICODE, val);					ifcengine.sdaiAppend (aggregate, ifcengine.sdaiUNICODE, val);
+//							sdaiAppend (aggregate, sdaiUNICODE, val);					IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiAppend (aggregate, sdaiEXPRESSSTRING, val);				ifcengine.sdaiAppend (aggregate, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiAppend (aggregate, sdaiEXPRESSSTRING, val);				IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiAppend (aggregate, sdaiINSTANCE, val);					ifcengine.sdaiAppend (aggregate, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiAppend (aggregate, sdaiINSTANCE, val);					IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);						ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiAppend (aggregate, sdaiAGGR, val);						ifcengine.sdaiAppend (aggregate, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiAppend (aggregate, sdaiAGGR, val);						IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;									int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiAppend (aggregate, sdaiADB, val);						ifcengine.sdaiAppend (aggregate, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);										ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiAppend (aggregate, sdaiADB, val);						IFCEngine.sdaiAppend (aggregate, IFCEngine.sdaiADB, val);	
+//							...															...
+//							sdaiDeleteADB (val);	//	optional						IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -4668,11 +4998,11 @@ static	inline	void	sdaiPrepend(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiAppend(
-									const SdaiAggr			aggregate,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiAppend(
+												const SdaiAggr			aggregate,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -4713,7 +5043,7 @@ static	inline	void	sdaiAppend(
 #endif
 
 //
-//		sdaiAdd                                                 (https://rdf.bg/ifcdoc/CP64/sdaiAdd.html)
+//		sdaiAdd                                                 (https://rdf.bg/ifcdoc/index.html?topic=sdaiAdd&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
@@ -4731,48 +5061,49 @@ static	inline	void	sdaiAppend(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiAdd (aggregate, sdaiINTEGER, &val);						ifcengine.sdaiAdd (aggregate, ifcengine.sdaiINTEGER, ref val);
+//							sdaiAdd (aggregate, sdaiINTEGER, &val);						IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiAdd (aggregate, sdaiREAL, &val);						ifcengine.sdaiAdd (aggregate, ifcengine.sdaiREAL, ref val);
+//							sdaiAdd (aggregate, sdaiREAL, &val);						IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiAdd (aggregate, sdaiBOOLEAN, &val);						ifcengine.sdaiAdd (aggregate, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiAdd (aggregate, sdaiBOOLEAN, &val);						IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiAdd (aggregate, sdaiLOGICAL, val);						ifcengine.sdaiAdd (aggregate, ifcengine.sdaiLOGICAL, val);
+//							sdaiAdd (aggregate, sdaiLOGICAL, val);						IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiAdd (aggregate, sdaiENUM, val);							ifcengine.sdaiAdd (aggregate, ifcengine.sdaiENUM, val);
+//							sdaiAdd (aggregate, sdaiENUM, val);							IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiAdd (aggregate, sdaiBINARY, val);						ifcengine.sdaiAdd (aggregate, ifcengine.sdaiBINARY, val);
+//							sdaiAdd (aggregate, sdaiBINARY, val);						IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiAdd (aggregate, sdaiSTRING, val);						ifcengine.sdaiAdd (aggregate, ifcengine.sdaiSTRING, val);
+//							sdaiAdd (aggregate, sdaiSTRING, val);						IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiAdd (aggregate, sdaiUNICODE, val);						ifcengine.sdaiAdd (aggregate, ifcengine.sdaiUNICODE, val);
+//							sdaiAdd (aggregate, sdaiUNICODE, val);						IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiAdd (aggregate, sdaiEXPRESSSTRING, val);				ifcengine.sdaiAdd (aggregate, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiAdd (aggregate, sdaiEXPRESSSTRING, val);				IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiAdd (aggregate, sdaiINSTANCE, val);						ifcengine.sdaiAdd (aggregate, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiAdd (aggregate, sdaiINSTANCE, val);						IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);						ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiAdd (aggregate, sdaiAGGR, val);							ifcengine.sdaiAdd (aggregate, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiAdd (aggregate, sdaiAGGR, val);							IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;									int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiAdd (aggregate, sdaiADB, val);							ifcengine.sdaiAdd (aggregate, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);										ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiAdd (aggregate, sdaiADB, val);							IFCEngine.sdaiAdd (aggregate, IFCEngine.sdaiADB, val);	
+//							...															...
+//							sdaiDeleteADB (val);	//	optional						IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -4793,11 +5124,11 @@ static	inline	void	sdaiAppend(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiAdd(
-									const SdaiAggr			aggregate,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiAdd(
+												const SdaiAggr			aggregate,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -4838,7 +5169,7 @@ static	inline	void	sdaiAdd(
 #endif
 
 //
-//		sdaiInsertByIndex                                       (https://rdf.bg/ifcdoc/CP64/sdaiInsertByIndex.html)
+//		sdaiInsertByIndex                                       (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertByIndex&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				SdaiAggrIndex			index								IN
 //				SdaiPrimitiveType		valueType							IN
@@ -4857,48 +5188,49 @@ static	inline	void	sdaiAdd(
 //	valueType				C/C++															C#
 //
 //	sdaiINTEGER				int_t val = 123;												int_t val = 123;
-//							sdaiInsertByIndex (aggregate, index, sdaiINTEGER, &val);		ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiINTEGER, ref val);
+//							sdaiInsertByIndex (aggregate, index, sdaiINTEGER, &val);		IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;											double val = 123.456;
-//							sdaiInsertByIndex (aggregate, index, sdaiREAL, &val);			ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiREAL, ref val);
+//							sdaiInsertByIndex (aggregate, index, sdaiREAL, &val);			IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;										bool val = true;
-//							sdaiInsertByIndex (aggregate, index, sdaiBOOLEAN, &val);		ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiInsertByIndex (aggregate, index, sdaiBOOLEAN, &val);		IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";											string val = "U";
-//							sdaiInsertByIndex (aggregate, index, sdaiLOGICAL, val);			ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiLOGICAL, val);
+//							sdaiInsertByIndex (aggregate, index, sdaiLOGICAL, val);			IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";								string val = "NOTDEFINED";
-//							sdaiInsertByIndex (aggregate, index, sdaiENUM, val);			ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiENUM, val);
+//							sdaiInsertByIndex (aggregate, index, sdaiENUM, val);			IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";								string val = "0123456ABC";
-//							sdaiInsertByIndex (aggregate, index, sdaiBINARY, val);			ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiBINARY, val);
+//							sdaiInsertByIndex (aggregate, index, sdaiBINARY, val);			IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";							string val = "My Simple String";
-//							sdaiInsertByIndex (aggregate, index, sdaiSTRING, val);			ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiSTRING, val);
+//							sdaiInsertByIndex (aggregate, index, sdaiSTRING, val);			IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";						string val = "Any Unicode String";
-//							sdaiInsertByIndex (aggregate, index, sdaiUNICODE, val);			ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiUNICODE, val);
+//							sdaiInsertByIndex (aggregate, index, sdaiUNICODE, val);			IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";		string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiInsertByIndex (aggregate, index, sdaiEXPRESSSTRING, val);	ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiInsertByIndex (aggregate, index, sdaiEXPRESSSTRING, val);	IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");		int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiInsertByIndex (aggregate, index, sdaiINSTANCE, val);		ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");		int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiInsertByIndex (aggregate, index, sdaiINSTANCE, val);		IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);						int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);							ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiInsertByIndex (aggregate, index, sdaiAGGR, val);			ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);							IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiInsertByIndex (aggregate, index, sdaiAGGR, val);			IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;										int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);		int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");						ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiInsertByIndex (aggregate, index, sdaiADB, val);				ifcengine.sdaiInsertByIndex (aggregate, index, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);											ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);		int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");						IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiInsertByIndex (aggregate, index, sdaiADB, val);				IFCEngine.sdaiInsertByIndex (aggregate, index, IFCEngine.sdaiADB, val);	
+//							...																...
+//							sdaiDeleteADB (val);	//	optional							IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -4919,12 +5251,12 @@ static	inline	void	sdaiAdd(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiInsertByIndex(
-									const SdaiAggr			aggregate,
-									SdaiAggrIndex			index,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiInsertByIndex(
+												const SdaiAggr			aggregate,
+												SdaiAggrIndex			index,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -4969,7 +5301,7 @@ static	inline	void	sdaiInsertByIndex(
 #endif
 
 //
-//		sdaiInsertBefore                                        (https://rdf.bg/ifcdoc/CP64/sdaiInsertBefore.html)
+//		sdaiInsertBefore                                        (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertBefore&lang=CP64)
 //				const SdaiIterator		iterator							IN
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
@@ -4987,48 +5319,49 @@ static	inline	void	sdaiInsertByIndex(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiInsertBefore (iterator, sdaiINTEGER, &val);				ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiINTEGER, ref val);
+//							sdaiInsertBefore (iterator, sdaiINTEGER, &val);				IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiInsertBefore (iterator, sdaiREAL, &val);				ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiREAL, ref val);
+//							sdaiInsertBefore (iterator, sdaiREAL, &val);				IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiInsertBefore (iterator, sdaiBOOLEAN, &val);				ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiInsertBefore (iterator, sdaiBOOLEAN, &val);				IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiInsertBefore (iterator, sdaiLOGICAL, val);				ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiLOGICAL, val);
+//							sdaiInsertBefore (iterator, sdaiLOGICAL, val);				IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiInsertBefore (iterator, sdaiENUM, val);					ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiENUM, val);
+//							sdaiInsertBefore (iterator, sdaiENUM, val);					IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiInsertBefore (iterator, sdaiBINARY, val);				ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiBINARY, val);
+//							sdaiInsertBefore (iterator, sdaiBINARY, val);				IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiInsertBefore (iterator, sdaiSTRING, val);				ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiSTRING, val);
+//							sdaiInsertBefore (iterator, sdaiSTRING, val);				IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiInsertBefore (iterator, sdaiUNICODE, val);				ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiUNICODE, val);
+//							sdaiInsertBefore (iterator, sdaiUNICODE, val);				IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiInsertBefore (iterator, sdaiEXPRESSSTRING, val);		ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiInsertBefore (iterator, sdaiEXPRESSSTRING, val);		IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiInsertBefore (iterator, sdaiINSTANCE, val);				ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiInsertBefore (iterator, sdaiINSTANCE, val);				IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);						ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiInsertBefore (iterator, sdaiAGGR, val);					ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiInsertBefore (iterator, sdaiAGGR, val);					IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;									int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiInsertBefore (iterator, sdaiADB, val);					ifcengine.sdaiInsertBefore (iterator, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);										ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiInsertBefore (iterator, sdaiADB, val);					IFCEngine.sdaiInsertBefore (iterator, IFCEngine.sdaiADB, val);	
+//							...															...
+//							sdaiDeleteADB (val);	//	optional						IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -5049,11 +5382,11 @@ static	inline	void	sdaiInsertByIndex(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiInsertBefore(
-									const SdaiIterator		iterator,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiInsertBefore(
+												const SdaiIterator		iterator,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -5094,7 +5427,7 @@ static	inline	void	sdaiInsertBefore(
 #endif
 
 //
-//		sdaiInsertAfter                                         (https://rdf.bg/ifcdoc/CP64/sdaiInsertAfter.html)
+//		sdaiInsertAfter                                         (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertAfter&lang=CP64)
 //				const SdaiIterator		iterator							IN
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
@@ -5112,48 +5445,49 @@ static	inline	void	sdaiInsertBefore(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiInsertAfter (iterator, sdaiINTEGER, &val);				ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiINTEGER, ref val);
+//							sdaiInsertAfter (iterator, sdaiINTEGER, &val);				IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiInsertAfter (iterator, sdaiREAL, &val);					ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiREAL, ref val);
+//							sdaiInsertAfter (iterator, sdaiREAL, &val);					IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiInsertAfter (iterator, sdaiBOOLEAN, &val);				ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiInsertAfter (iterator, sdaiBOOLEAN, &val);				IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiInsertAfter (iterator, sdaiLOGICAL, val);				ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiLOGICAL, val);
+//							sdaiInsertAfter (iterator, sdaiLOGICAL, val);				IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiInsertAfter (iterator, sdaiENUM, val);					ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiENUM, val);
+//							sdaiInsertAfter (iterator, sdaiENUM, val);					IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiInsertAfter (iterator, sdaiBINARY, val);				ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiBINARY, val);
+//							sdaiInsertAfter (iterator, sdaiBINARY, val);				IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiInsertAfter (iterator, sdaiSTRING, val);				ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiSTRING, val);
+//							sdaiInsertAfter (iterator, sdaiSTRING, val);				IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiInsertAfter (iterator, sdaiUNICODE, val);				ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiUNICODE, val);
+//							sdaiInsertAfter (iterator, sdaiUNICODE, val);				IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiInsertAfter (iterator, sdaiEXPRESSSTRING, val);			ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiInsertAfter (iterator, sdaiEXPRESSSTRING, val);			IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiInsertAfter (iterator, sdaiINSTANCE, val);				ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiInsertAfter (iterator, sdaiINSTANCE, val);				IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);						ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiInsertAfter (iterator, sdaiAGGR, val);					ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiInsertAfter (iterator, sdaiAGGR, val);					IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;									int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiInsertAfter (iterator, sdaiADB, val);					ifcengine.sdaiInsertAfter (iterator, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);										ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiInsertAfter (iterator, sdaiADB, val);					IFCEngine.sdaiInsertAfter (iterator, IFCEngine.sdaiADB, val);	
+//							...															...
+//							sdaiDeleteADB (val);	//	optional						IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -5174,11 +5508,11 @@ static	inline	void	sdaiInsertBefore(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiInsertAfter(
-									const SdaiIterator		iterator,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiInsertAfter(
+												const SdaiIterator		iterator,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -5219,7 +5553,7 @@ static	inline	void	sdaiInsertAfter(
 #endif
 
 //
-//		sdaiCreateADB                                           (https://rdf.bg/ifcdoc/CP64/sdaiCreateADB.html)
+//		sdaiCreateADB                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateADB&lang=CP64)
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
 //
@@ -5236,38 +5570,38 @@ static	inline	void	sdaiInsertAfter(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							SdaiADB adb = sdaiCreateADB (sdaiINTEGER, &val);			int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref val);
+//							SdaiADB adb = sdaiCreateADB (sdaiINTEGER, &val);			int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							SdaiADB adb = sdaiCreateADB (sdaiREAL, &val);				int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiREAL, ref val);
+//							SdaiADB adb = sdaiCreateADB (sdaiREAL, &val);				int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							SdaiADB adb = sdaiCreateADB (sdaiBOOLEAN, &val);			int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiBOOLEAN, ref val);
+//							SdaiADB adb = sdaiCreateADB (sdaiBOOLEAN, &val);			int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							SdaiADB adb = sdaiCreateADB (sdaiLOGICAL, val);				int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiLOGICAL, val);
+//							SdaiADB adb = sdaiCreateADB (sdaiLOGICAL, val);				int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							SdaiADB adb = sdaiCreateADB (sdaiENUM, val);				int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiENUM, val);
+//							SdaiADB adb = sdaiCreateADB (sdaiENUM, val);				int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							SdaiADB adb = sdaiCreateADB (sdaiBINARY, val);				int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiBINARY, val);
+//							SdaiADB adb = sdaiCreateADB (sdaiBINARY, val);				int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							SdaiADB adb = sdaiCreateADB (sdaiSTRING, val);				int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiSTRING, val);
+//							SdaiADB adb = sdaiCreateADB (sdaiSTRING, val);				int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							SdaiADB adb = sdaiCreateADB (sdaiUNICODE, val);				int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiUNICODE, val);
+//							SdaiADB adb = sdaiCreateADB (sdaiUNICODE, val);				int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							SdaiADB adb = sdaiCreateADB (sdaiEXPRESSSTRING, val);		int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiEXPRESSSTRING, val);
+//							SdaiADB adb = sdaiCreateADB (sdaiEXPRESSSTRING, val);		int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							SdaiADB adb = sdaiCreateADB (sdaiINSTANCE, val);			int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							SdaiADB adb = sdaiCreateADB (sdaiINSTANCE, val);			int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);						ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							SdaiADB adb = sdaiCreateADB (sdaiAGGR, val);				int_t adb = ifcengine.sdaiCreateADB (ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							SdaiADB adb = sdaiCreateADB (sdaiAGGR, val);				int_t adb = IFCEngine.sdaiCreateADB (IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					not applicable
 //
@@ -5293,10 +5627,10 @@ static	inline	void	sdaiInsertAfter(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-SdaiADB			DECL STDC	sdaiCreateADB(
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+SdaiADB						DECL STDC	sdaiCreateADB(
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -5333,7 +5667,7 @@ static	inline	SdaiADB	sdaiCreateADB(
 #endif
 
 //
-//		sdaiCreateAggr                                          (https://rdf.bg/ifcdoc/CP64/sdaiCreateAggr.html)
+//		sdaiCreateAggr                                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateAggr&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAttr			attribute							IN
 //
@@ -5344,13 +5678,13 @@ static	inline	SdaiADB	sdaiCreateADB(
 //	the attribute argument can be empty (0) in case the aggregation is an nested aggregation for this specific instance,
 //	preferred use would be use of sdaiCreateNestedAggr in such a case.
 //
-SdaiAggr		DECL STDC	sdaiCreateAggr(
-									SdaiInstance			instance,
-									const SdaiAttr			attribute
-								);
+SdaiAggr					DECL STDC	sdaiCreateAggr(
+												SdaiInstance			instance,
+												const SdaiAttr			attribute
+											);
 
 //
-//		sdaiCreateAggrBN                                        (https://rdf.bg/ifcdoc/CP64/sdaiCreateAggrBN.html)
+//		sdaiCreateAggrBN                                        (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateAggrBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //
@@ -5377,10 +5711,10 @@ SdaiAggr		DECL STDC	sdaiCreateAggr(
 //					nullptr
 //				);
 //
-SdaiAggr		DECL STDC	sdaiCreateAggrBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName
-								);
+SdaiAggr					DECL STDC	sdaiCreateAggrBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -5404,40 +5738,40 @@ static	inline	SdaiAggr	sdaiCreateAggrBN(
 #endif
 
 //
-//		sdaiCreateNPL                                           (https://rdf.bg/ifcdoc/CP64/sdaiCreateNPL.html)
+//		sdaiCreateNPL                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateNPL&lang=CP64)
 //				SdaiNPL					returns								OUT
 //
 //	...
 //
-SdaiNPL			DECL STDC	sdaiCreateNPL(
-								);
+SdaiNPL						DECL STDC	sdaiCreateNPL(
+											);
 
 //
-//		sdaiDeleteNPL                                           (https://rdf.bg/ifcdoc/CP64/sdaiDeleteNPL.html)
+//		sdaiDeleteNPL                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiDeleteNPL&lang=CP64)
 //				SdaiNPL					list								IN
 //
 //				void					returns
 //
 //	...
 //
-void			DECL STDC	sdaiDeleteNPL(
-									SdaiNPL					list
-								);
+void						DECL STDC	sdaiDeleteNPL(
+												SdaiNPL					list
+											);
 
 //
-//		sdaiCreateNestedAggr                                    (https://rdf.bg/ifcdoc/CP64/sdaiCreateNestedAggr.html)
+//		sdaiCreateNestedAggr                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateNestedAggr&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //
 //				SdaiAggr				returns								OUT
 //
 //	This call creates an aggregation within an aggregation.
 //
-SdaiAggr		DECL STDC	sdaiCreateNestedAggr(
-									SdaiAggr				aggregate
-								);
+SdaiAggr					DECL STDC	sdaiCreateNestedAggr(
+												SdaiAggr				aggregate
+											);
 
 //
-//		sdaiCreateNestedAggrByIndex                             (https://rdf.bg/ifcdoc/CP64/sdaiCreateNestedAggrByIndex.html)
+//		sdaiCreateNestedAggrByIndex                             (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateNestedAggrByIndex&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiAggrIndex			index								IN
 //
@@ -5446,13 +5780,13 @@ SdaiAggr		DECL STDC	sdaiCreateNestedAggr(
 //	The function creates an aggregate instance and replaces the existing member of the specified ordered aggregate instance
 //	referenced by the specified index.
 //
-SdaiAggr		DECL STDC	sdaiCreateNestedAggrByIndex(
-									SdaiAggr				aggregate,
-									SdaiAggrIndex			index
-								);
+SdaiAggr					DECL STDC	sdaiCreateNestedAggrByIndex(
+												SdaiAggr				aggregate,
+												SdaiAggrIndex			index
+											);
 
 //
-//		sdaiInsertNestedAggrByIndex                             (https://rdf.bg/ifcdoc/CP64/sdaiInsertNestedAggrByIndex.html)
+//		sdaiInsertNestedAggrByIndex                             (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertNestedAggrByIndex&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiAggrIndex			index								IN
 //
@@ -5461,13 +5795,13 @@ SdaiAggr		DECL STDC	sdaiCreateNestedAggrByIndex(
 //	The function creates an aggregate instance as a member of the specified ordered aggregate instance.
 //	The newly created aggregate is inserted into the aggregate at the position referenced by the specified index.
 //
-SdaiAggr		DECL STDC	sdaiInsertNestedAggrByIndex(
-									SdaiAggr				aggregate,
-									SdaiAggrIndex			index
-								);
+SdaiAggr					DECL STDC	sdaiInsertNestedAggrByIndex(
+												SdaiAggr				aggregate,
+												SdaiAggrIndex			index
+											);
 
 //
-//		sdaiCreateNestedAggrByItr                               (https://rdf.bg/ifcdoc/CP64/sdaiCreateNestedAggrByItr.html)
+//		sdaiCreateNestedAggrByItr                               (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateNestedAggrByItr&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				SdaiAggr				returns								OUT
@@ -5475,12 +5809,12 @@ SdaiAggr		DECL STDC	sdaiInsertNestedAggrByIndex(
 //	The function creates an aggregate instance replacing the current member of the aggregate instance
 //	referenced by the specified iterator.
 //
-SdaiAggr		DECL STDC	sdaiCreateNestedAggrByItr(
-									SdaiIterator			iterator
-								);
+SdaiAggr					DECL STDC	sdaiCreateNestedAggrByItr(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiInsertNestedAggrBefore                              (https://rdf.bg/ifcdoc/CP64/sdaiInsertNestedAggrBefore.html)
+//		sdaiInsertNestedAggrBefore                              (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertNestedAggrBefore&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				SdaiAggr				returns								OUT
@@ -5488,12 +5822,12 @@ SdaiAggr		DECL STDC	sdaiCreateNestedAggrByItr(
 //	The function creates an aggregate instance as a member of a list instance.
 //	The newly created aggregate is inserted into the list instance before the member referenced by the specified iterator.
 //
-SdaiAggr		DECL STDC	sdaiInsertNestedAggrBefore(
-									SdaiIterator			iterator
-								);
+SdaiAggr					DECL STDC	sdaiInsertNestedAggrBefore(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiInsertNestedAggrAfter                               (https://rdf.bg/ifcdoc/CP64/sdaiInsertNestedAggrAfter.html)
+//		sdaiInsertNestedAggrAfter                               (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertNestedAggrAfter&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				SdaiAggr				returns								OUT
@@ -5501,12 +5835,12 @@ SdaiAggr		DECL STDC	sdaiInsertNestedAggrBefore(
 //	The function creates an aggregate instance as a member of a list instance.
 //	The newly created aggregate is inserted into the list instance after the member referenced by the specified iterator.
 //
-SdaiAggr		DECL STDC	sdaiInsertNestedAggrAfter(
-									SdaiIterator			iterator
-								);
+SdaiAggr					DECL STDC	sdaiInsertNestedAggrAfter(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiCreateNestedAggrADB                                 (https://rdf.bg/ifcdoc/CP64/sdaiCreateNestedAggrADB.html)
+//		sdaiCreateNestedAggrADB                                 (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateNestedAggrADB&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiADB					selaggrInstance						IN
 //
@@ -5518,13 +5852,13 @@ SdaiAggr		DECL STDC	sdaiInsertNestedAggrAfter(
 //	Input ADB is expected to have type path.
 //	The function sets the value of the ADB with the identifier of the newly created aggregate instance.
 //
-SdaiAggr		DECL STDC	sdaiCreateNestedAggrADB(
-									SdaiAggr				aggregate,
-									SdaiADB					selaggrInstance
-								);
+SdaiAggr					DECL STDC	sdaiCreateNestedAggrADB(
+												SdaiAggr				aggregate,
+												SdaiADB					selaggrInstance
+											);
 
 //
-//		sdaiCreateNestedAggrByIndexADB                          (https://rdf.bg/ifcdoc/CP64/sdaiCreateNestedAggrByIndexADB.html)
+//		sdaiCreateNestedAggrByIndexADB                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateNestedAggrByIndexADB&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiAggrIndex			index								IN
 //				SdaiADB					selaggrInstance						IN
@@ -5536,14 +5870,14 @@ SdaiAggr		DECL STDC	sdaiCreateNestedAggrADB(
 //	Input ADB is expected to have type path.
 //	The function sets the value of the ADB with the identifier of the newly created aggregate instance.
 //
-SdaiAggr		DECL STDC	sdaiCreateNestedAggrByIndexADB(
-									SdaiAggr				aggregate,
-									SdaiAggrIndex			index,
-									SdaiADB					selaggrInstance
-								);
+SdaiAggr					DECL STDC	sdaiCreateNestedAggrByIndexADB(
+												SdaiAggr				aggregate,
+												SdaiAggrIndex			index,
+												SdaiADB					selaggrInstance
+											);
 
 //
-//		sdaiInsertNestedAggrByIndexADB                          (https://rdf.bg/ifcdoc/CP64/sdaiInsertNestedAggrByIndexADB.html)
+//		sdaiInsertNestedAggrByIndexADB                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertNestedAggrByIndexADB&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiAggrIndex			index								IN
 //				SdaiADB					selaggrInstance						IN
@@ -5555,14 +5889,14 @@ SdaiAggr		DECL STDC	sdaiCreateNestedAggrByIndexADB(
 //	Input ADB is expected to have type path.
 //	The function sets the value of the ADB with the identifier of the newly created aggregate instance.
 //
-SdaiAggr		DECL STDC	sdaiInsertNestedAggrByIndexADB(
-									SdaiAggr				aggregate,
-									SdaiAggrIndex			index,
-									SdaiADB					selaggrInstance
-								);
+SdaiAggr					DECL STDC	sdaiInsertNestedAggrByIndexADB(
+												SdaiAggr				aggregate,
+												SdaiAggrIndex			index,
+												SdaiADB					selaggrInstance
+											);
 
 //
-//		sdaiCreateNestedAggrByItrADB                            (https://rdf.bg/ifcdoc/CP64/sdaiCreateNestedAggrByItrADB.html)
+//		sdaiCreateNestedAggrByItrADB                            (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateNestedAggrByItrADB&lang=CP64)
 //				SdaiIterator			iterator							IN
 //				SdaiADB					selaggrInstance						IN
 //
@@ -5573,13 +5907,13 @@ SdaiAggr		DECL STDC	sdaiInsertNestedAggrByIndexADB(
 //	Input ADB is expected to have type path.
 //	The function sets the value of the ADB with the identifier of the newly created aggregate instance.
 //
-SdaiAggr		DECL STDC	sdaiCreateNestedAggrByItrADB(
-									SdaiIterator			iterator,
-									SdaiADB					selaggrInstance
-								);
+SdaiAggr					DECL STDC	sdaiCreateNestedAggrByItrADB(
+												SdaiIterator			iterator,
+												SdaiADB					selaggrInstance
+											);
 
 //
-//		sdaiInsertNestedAggrBeforeADB                           (https://rdf.bg/ifcdoc/CP64/sdaiInsertNestedAggrBeforeADB.html)
+//		sdaiInsertNestedAggrBeforeADB                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertNestedAggrBeforeADB&lang=CP64)
 //				SdaiIterator			iterator							IN
 //				SdaiADB					selaggrInstance						IN
 //
@@ -5590,13 +5924,13 @@ SdaiAggr		DECL STDC	sdaiCreateNestedAggrByItrADB(
 //	Input ADB is expected to have type path.
 //	The function sets the value of the ADB with the identifier of the newly created aggregate instance.
 //
-SdaiAggr		DECL STDC	sdaiInsertNestedAggrBeforeADB(
-									SdaiIterator			iterator,
-									SdaiADB					selaggrInstance
-								);
+SdaiAggr					DECL STDC	sdaiInsertNestedAggrBeforeADB(
+												SdaiIterator			iterator,
+												SdaiADB					selaggrInstance
+											);
 
 //
-//		sdaiInsertNestedAggrAfterADB                            (https://rdf.bg/ifcdoc/CP64/sdaiInsertNestedAggrAfterADB.html)
+//		sdaiInsertNestedAggrAfterADB                            (https://rdf.bg/ifcdoc/index.html?topic=sdaiInsertNestedAggrAfterADB&lang=CP64)
 //				SdaiIterator			iterator							IN
 //				SdaiADB					selaggrInstance						IN
 //
@@ -5607,13 +5941,13 @@ SdaiAggr		DECL STDC	sdaiInsertNestedAggrBeforeADB(
 //	Input ADB is expected to have type path.
 //	The function sets the value of the ADB with the identifier of the newly created aggregate instance.
 //
-SdaiAggr		DECL STDC	sdaiInsertNestedAggrAfterADB(
-									SdaiIterator			iterator,
-									SdaiADB					selaggrInstance
-								);
+SdaiAggr					DECL STDC	sdaiInsertNestedAggrAfterADB(
+												SdaiIterator			iterator,
+												SdaiADB					selaggrInstance
+											);
 
 //
-//		sdaiRemoveByIndex                                       (https://rdf.bg/ifcdoc/CP64/sdaiRemoveByIndex.html)
+//		sdaiRemoveByIndex                                       (https://rdf.bg/ifcdoc/index.html?topic=sdaiRemoveByIndex&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiAggrIndex			index								IN
 //
@@ -5621,13 +5955,13 @@ SdaiAggr		DECL STDC	sdaiInsertNestedAggrAfterADB(
 //
 //	The function removes the member of the specified list referenced by the specified index.
 //
-void			DECL STDC	sdaiRemoveByIndex(
-									SdaiAggr				aggregate,
-									SdaiAggrIndex			index
-								);
+void						DECL STDC	sdaiRemoveByIndex(
+												SdaiAggr				aggregate,
+												SdaiAggrIndex			index
+											);
 
 //
-//		sdaiRemoveByIterator                                    (https://rdf.bg/ifcdoc/CP64/sdaiRemoveByIterator.html)
+//		sdaiRemoveByIterator                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiRemoveByIterator&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				void					returns
@@ -5635,12 +5969,12 @@ void			DECL STDC	sdaiRemoveByIndex(
 //	The function removes the current member of an aggregate instance, that is not an array, referenced by the specified iterator.
 //	After executing the function, the iterator position set as if the sdaiNext function had been invoked before the member was removed.
 //
-void			DECL STDC	sdaiRemoveByIterator(
-									SdaiIterator			iterator
-								);
+void						DECL STDC	sdaiRemoveByIterator(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiRemove                                              (https://rdf.bg/ifcdoc/CP64/sdaiRemove.html)
+//		sdaiRemove                                              (https://rdf.bg/ifcdoc/index.html?topic=sdaiRemove&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
@@ -5659,40 +5993,40 @@ void			DECL STDC	sdaiRemoveByIterator(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiRemove (aggregate, sdaiINTEGER, &val);					ifcengine.sdaiRemove (aggregate, ifcengine.sdaiINTEGER, ref val);
+//							sdaiRemove (aggregate, sdaiINTEGER, &val);					IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiRemove (aggregate, sdaiREAL, &val);						ifcengine.sdaiRemove (aggregate, ifcengine.sdaiREAL, ref val);
+//							sdaiRemove (aggregate, sdaiREAL, &val);						IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiRemove (aggregate, sdaiBOOLEAN, &val);					ifcengine.sdaiRemove (aggregate, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiRemove (aggregate, sdaiBOOLEAN, &val);					IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiRemove (aggregate, sdaiLOGICAL, val);					ifcengine.sdaiRemove (aggregate, ifcengine.sdaiLOGICAL, val);
+//							sdaiRemove (aggregate, sdaiLOGICAL, val);					IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiRemove (aggregate, sdaiENUM, val);						ifcengine.sdaiRemove (aggregate, ifcengine.sdaiENUM, val);
+//							sdaiRemove (aggregate, sdaiENUM, val);						IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiRemove (aggregate, sdaiBINARY, val);					ifcengine.sdaiRemove (aggregate, ifcengine.sdaiBINARY, val);
+//							sdaiRemove (aggregate, sdaiBINARY, val);					IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiRemove (aggregate, sdaiSTRING, val);					ifcengine.sdaiRemove (aggregate, ifcengine.sdaiSTRING, val);
+//							sdaiRemove (aggregate, sdaiSTRING, val);					IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiRemove (aggregate, sdaiUNICODE, val);					ifcengine.sdaiRemove (aggregate, ifcengine.sdaiUNICODE, val);
+//							sdaiRemove (aggregate, sdaiUNICODE, val);					IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiRemove (aggregate, sdaiEXPRESSSTRING, val);				ifcengine.sdaiRemove (aggregate, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiRemove (aggregate, sdaiEXPRESSSTRING, val);				IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiEXPRESSSTRING, val);
 //
 //	sdaiINSTANCE			SdaiInstance val = ...										int_t val = ...
-//							sdaiRemove (aggregate, sdaiINSTANCE, val);					ifcengine.sdaiRemove (aggregate, ifcengine.sdaiINSTANCE, val);
+//							sdaiRemove (aggregate, sdaiINSTANCE, val);					IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = ...											int_t val = ...
-//							sdaiRemove (aggregate, sdaiAGGR, val);						ifcengine.sdaiRemove (aggregate, ifcengine.sdaiAGGR, val);
+//							sdaiRemove (aggregate, sdaiAGGR, val);						IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					SdaiADB val = ...											int_t val = ...
-//							sdaiRemove (aggregate, sdaiADB, val);						ifcengine.sdaiRemove (aggregate, ifcengine.sdaiADB, val);
+//							sdaiRemove (aggregate, sdaiADB, val);						IFCEngine.sdaiRemove (aggregate, IFCEngine.sdaiADB, val);
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
@@ -5716,11 +6050,11 @@ void			DECL STDC	sdaiRemoveByIterator(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiRemove(
-									SdaiAggr				aggregate,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiRemove(
+												SdaiAggr				aggregate,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -5761,7 +6095,7 @@ static	inline	void	sdaiRemove(
 #endif
 
 //
-//		sdaiTestArrayByIndex                                    (https://rdf.bg/ifcdoc/CP64/sdaiTestArrayByIndex.html)
+//		sdaiTestArrayByIndex                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiTestArrayByIndex&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiAggrIndex			index								IN
 //
@@ -5769,25 +6103,25 @@ static	inline	void	sdaiRemove(
 //
 //	The function tests whether the member of the specified array referenced by the specified index position has a value.
 //
-SdaiBoolean		DECL STDC	sdaiTestArrayByIndex(
-									SdaiAggr				aggregate,
-									SdaiAggrIndex			index
-								);
+SdaiBoolean					DECL STDC	sdaiTestArrayByIndex(
+												SdaiAggr				aggregate,
+												SdaiAggrIndex			index
+											);
 
 //
-//		sdaiTestArrayByItr                                      (https://rdf.bg/ifcdoc/CP64/sdaiTestArrayByItr.html)
+//		sdaiTestArrayByItr                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiTestArrayByItr&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				SdaiBoolean				returns								OUT
 //
 //	The function tests whether the member of the specified array referenced by the specified index position has a value.
 //
-SdaiBoolean		DECL STDC	sdaiTestArrayByItr(
-									SdaiIterator			iterator
-								);
+SdaiBoolean					DECL STDC	sdaiTestArrayByItr(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiCreateInstance                                      (https://rdf.bg/ifcdoc/CP64/sdaiCreateInstance.html)
+//		sdaiCreateInstance                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateInstance&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiEntity				entity								IN
 //
@@ -5795,13 +6129,13 @@ SdaiBoolean		DECL STDC	sdaiTestArrayByItr(
 //
 //	This call creates an instance of the given entity.
 //
-SdaiInstance	DECL STDC	sdaiCreateInstance(
-									SdaiModel				model,
-									SdaiEntity				entity
-								);
+SdaiInstance				DECL STDC	sdaiCreateInstance(
+												SdaiModel				model,
+												SdaiEntity				entity
+											);
 
 //
-//		sdaiCreateInstanceBN                                    (https://rdf.bg/ifcdoc/CP64/sdaiCreateInstanceBN.html)
+//		sdaiCreateInstanceBN                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateInstanceBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				entityName							IN
 //
@@ -5818,10 +6152,10 @@ SdaiInstance	DECL STDC	sdaiCreateInstance(
 //					)
 //			);
 //
-SdaiInstance	DECL STDC	sdaiCreateInstanceBN(
-									SdaiModel				model,
-									SdaiString				entityName
-								);
+SdaiInstance				DECL STDC	sdaiCreateInstanceBN(
+												SdaiModel				model,
+												SdaiString				entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -5845,7 +6179,7 @@ static	inline	SdaiInstance	sdaiCreateInstanceBN(
 #endif
 
 //
-//		sdaiCreateComplexInstance                               (https://rdf.bg/ifcdoc/CP64/sdaiCreateComplexInstance.html)
+//		sdaiCreateComplexInstance                               (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateComplexInstance&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiNPL					entityList							IN
 //
@@ -5854,13 +6188,13 @@ static	inline	SdaiInstance	sdaiCreateInstanceBN(
 //	This call creates a new application instance of the specified type, as determined by a constructed entity type
 //	that is made up of the supplied simple entity types, in the specified SDAI model.
 //
-SdaiInstance	DECL STDC	sdaiCreateComplexInstance(
-									SdaiModel				model,
-									SdaiNPL					entityList
-								);
+SdaiInstance				DECL STDC	sdaiCreateComplexInstance(
+												SdaiModel				model,
+												SdaiNPL					entityList
+											);
 
 //
-//		sdaiCreateComplexInstanceBN                             (https://rdf.bg/ifcdoc/CP64/sdaiCreateComplexInstanceBN.html)
+//		sdaiCreateComplexInstanceBN                             (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateComplexInstanceBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInteger				nameNumber							IN
 //				SdaiString				* nameVector						IN
@@ -5870,11 +6204,11 @@ SdaiInstance	DECL STDC	sdaiCreateComplexInstance(
 //	This call creates a new application instance of the specified type, as determined by a constructed entity type
 //	that is made up of the supplied simple entity types, in the specified SDAI model.
 //
-SdaiInstance	DECL STDC	sdaiCreateComplexInstanceBN(
-									SdaiModel				model,
-									SdaiInteger				nameNumber,
-									SdaiString				* nameVector
-								);
+SdaiInstance				DECL STDC	sdaiCreateComplexInstanceBN(
+												SdaiModel				model,
+												SdaiInteger				nameNumber,
+												SdaiString				* nameVector
+											);
 
 #ifdef __cplusplus
 	}
@@ -5900,19 +6234,19 @@ static	inline	SdaiInstance	sdaiCreateComplexInstanceBN(
 #endif
 
 //
-//		sdaiDeleteInstance                                      (https://rdf.bg/ifcdoc/CP64/sdaiDeleteInstance.html)
+//		sdaiDeleteInstance                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiDeleteInstance&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				void					returns
 //
 //	This call will delete an existing instance.
 //
-void			DECL STDC	sdaiDeleteInstance(
-									SdaiInstance			instance
-								);
+void						DECL STDC	sdaiDeleteInstance(
+												SdaiInstance			instance
+											);
 
 //
-//		sdaiPutADBTypePath                                      (https://rdf.bg/ifcdoc/CP64/sdaiPutADBTypePath.html)
+//		sdaiPutADBTypePath                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiPutADBTypePath&lang=CP64)
 //				const SdaiADB			ADB									IN
 //				int_t					pathCount							IN
 //				SdaiString				path								IN
@@ -5921,11 +6255,11 @@ void			DECL STDC	sdaiDeleteInstance(
 //
 //	...
 //
-void			DECL STDC	sdaiPutADBTypePath(
-									const SdaiADB			ADB,
-									int_t					pathCount,
-									SdaiString				path
-								);
+void						DECL STDC	sdaiPutADBTypePath(
+												const SdaiADB			ADB,
+												int_t					pathCount,
+												SdaiString				path
+											);
 
 #ifdef __cplusplus
 	}
@@ -5951,7 +6285,7 @@ static	inline	void	sdaiPutADBTypePath(
 #endif
 
 //
-//		sdaiPutAttr                                             (https://rdf.bg/ifcdoc/CP64/sdaiPutAttr.html)
+//		sdaiPutAttr                                             (https://rdf.bg/ifcdoc/index.html?topic=sdaiPutAttr&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAttr			attribute							IN
 //				SdaiPrimitiveType		valueType							IN
@@ -5970,48 +6304,49 @@ static	inline	void	sdaiPutADBTypePath(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiPutAttr (instance, attribute, sdaiINTEGER, &val);		ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiINTEGER, ref val);
+//							sdaiPutAttr (instance, attribute, sdaiINTEGER, &val);		IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiPutAttr (instance, attribute, sdaiREAL, &val);			ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiREAL, ref val);
+//							sdaiPutAttr (instance, attribute, sdaiREAL, &val);			IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiPutAttr (instance, attribute, sdaiBOOLEAN, &val);		ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiPutAttr (instance, attribute, sdaiBOOLEAN, &val);		IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiPutAttr (instance, attribute, sdaiLOGICAL, val);		ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiLOGICAL, val);
+//							sdaiPutAttr (instance, attribute, sdaiLOGICAL, val);		IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiPutAttr (instance, attribute, sdaiENUM, val);			ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiENUM, val);
+//							sdaiPutAttr (instance, attribute, sdaiENUM, val);			IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiPutAttr (instance, attribute, sdaiBINARY, val);			ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiBINARY, val);
+//							sdaiPutAttr (instance, attribute, sdaiBINARY, val);			IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiPutAttr (instance, attribute, sdaiSTRING, val);			ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiSTRING, val);
+//							sdaiPutAttr (instance, attribute, sdaiSTRING, val);			IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiPutAttr (instance, attribute, sdaiUNICODE, val);		ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiUNICODE, val);
+//							sdaiPutAttr (instance, attribute, sdaiUNICODE, val);		IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiPutAttr (instance, attribute, sdaiEXPRESSSTRING, val);	ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiPutAttr (instance, attribute, sdaiEXPRESSSTRING, val);	IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiPutAttr (instance, attribute, sdaiINSTANCE, val);		ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiPutAttr (instance, attribute, sdaiINSTANCE, val);		IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);						ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiPutAttr (instance, attribute, sdaiAGGR, val);			ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiPutAttr (instance, attribute, sdaiAGGR, val);			IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;									int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiPutAttr (instance, attribute, sdaiADB, val);			ifcengine.sdaiPutAttr (instance, attribute, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);										ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiPutAttr (instance, attribute, sdaiADB, val);			IFCEngine.sdaiPutAttr (instance, attribute, IFCEngine.sdaiADB, val);	
+//							...															...
+//							sdaiDeleteADB (val);	//	optional						IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -6032,12 +6367,12 @@ static	inline	void	sdaiPutADBTypePath(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiPutAttr(
-									SdaiInstance			instance,
-									const SdaiAttr			attribute,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiPutAttr(
+												SdaiInstance			instance,
+												const SdaiAttr			attribute,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -6082,7 +6417,7 @@ static	inline	void	sdaiPutAttr(
 #endif
 
 //
-//		sdaiPutAttrBN                                           (https://rdf.bg/ifcdoc/CP64/sdaiPutAttrBN.html)
+//		sdaiPutAttrBN                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiPutAttrBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //				SdaiPrimitiveType		valueType							IN
@@ -6101,48 +6436,49 @@ static	inline	void	sdaiPutAttr(
 //	valueType				C/C++															C#
 //
 //	sdaiINTEGER				int_t val = 123;												int_t val = 123;
-//							sdaiPutAttrBN (instance, "attrName", sdaiINTEGER, &val);		ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiINTEGER, ref val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiINTEGER, &val);		IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;											double val = 123.456;
-//							sdaiPutAttrBN (instance, "attrName", sdaiREAL, &val);			ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiREAL, ref val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiREAL, &val);			IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;										bool val = true;
-//							sdaiPutAttrBN (instance, "attrName", sdaiBOOLEAN, &val);		ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiBOOLEAN, &val);		IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";											string val = "U";
-//							sdaiPutAttrBN (instance, "attrName", sdaiLOGICAL, val);			ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiLOGICAL, val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiLOGICAL, val);			IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";								string val = "NOTDEFINED";
-//							sdaiPutAttrBN (instance, "attrName", sdaiENUM, val);			ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiENUM, val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiENUM, val);			IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";								string val = "0123456ABC";
-//							sdaiPutAttrBN (instance, "attrName", sdaiBINARY, val);			ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiBINARY, val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiBINARY, val);			IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";							string val = "My Simple String";
-//							sdaiPutAttrBN (instance, "attrName", sdaiSTRING, val);			ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiSTRING, val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiSTRING, val);			IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";						string val = "Any Unicode String";
-//							sdaiPutAttrBN (instance, "attrName", sdaiUNICODE, val);			ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiUNICODE, val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiUNICODE, val);			IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";		string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiPutAttrBN (instance, "attrName", sdaiEXPRESSSTRING, val);	ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiPutAttrBN (instance, "attrName", sdaiEXPRESSSTRING, val);	IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");		int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiPutAttrBN (instance, "attrName", sdaiINSTANCE, val);		ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");		int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiPutAttrBN (instance, "attrName", sdaiINSTANCE, val);		IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);						int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);							ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiPutAttrBN (instance, "attrName", sdaiAGGR, val);			ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);							IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiPutAttrBN (instance, "attrName", sdaiAGGR, val);			IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;										int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);		int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");						ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiPutAttrBN (instance, "attrName", sdaiADB, val);				ifcengine.sdaiPutAttrBN (instance, "attrName", ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);											ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);		int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");						IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiPutAttrBN (instance, "attrName", sdaiADB, val);				IFCEngine.sdaiPutAttrBN (instance, "attrName", IFCEngine.sdaiADB, val);	
+//							...																...
+//							sdaiDeleteADB (val);	//	optional							IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -6176,12 +6512,12 @@ static	inline	void	sdaiPutAttr(
 //				value
 //			);
 //
-void			DECL STDC	sdaiPutAttrBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiPutAttrBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -6275,7 +6611,7 @@ static	inline	void	sdaiPutAttrBN(
 #endif
 
 //
-//		sdaiUnsetAttr                                           (https://rdf.bg/ifcdoc/CP64/sdaiUnsetAttr.html)
+//		sdaiUnsetAttr                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiUnsetAttr&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAttr			attribute							IN
 //
@@ -6283,13 +6619,13 @@ static	inline	void	sdaiPutAttrBN(
 //
 //	This call removes all data from a specific attribute for the given instance.
 //
-void			DECL STDC	sdaiUnsetAttr(
-									SdaiInstance			instance,
-									const SdaiAttr			attribute
-								);
+void						DECL STDC	sdaiUnsetAttr(
+												SdaiInstance			instance,
+												const SdaiAttr			attribute
+											);
 
 //
-//		sdaiUnsetAttrBN                                         (https://rdf.bg/ifcdoc/CP64/sdaiUnsetAttrBN.html)
+//		sdaiUnsetAttrBN                                         (https://rdf.bg/ifcdoc/index.html?topic=sdaiUnsetAttrBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //
@@ -6308,10 +6644,10 @@ void			DECL STDC	sdaiUnsetAttr(
 //					)
 //			);
 //
-void			DECL STDC	sdaiUnsetAttrBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName
-								);
+void						DECL STDC	sdaiUnsetAttrBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -6335,7 +6671,7 @@ static	inline	void	sdaiUnsetAttrBN(
 #endif
 
 //
-//		engiSetComment                                          (https://rdf.bg/ifcdoc/CP64/engiSetComment.html)
+//		engiSetComment                                          (https://rdf.bg/ifcdoc/index.html?topic=engiSetComment&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				comment								IN
 //
@@ -6343,10 +6679,10 @@ static	inline	void	sdaiUnsetAttrBN(
 //
 //	This call can be used to add a comment to an instance when exporting the content. The comment is available in the exported/saved IFC file.
 //
-void			DECL STDC	engiSetComment(
-									SdaiInstance			instance,
-									SdaiString				comment
-								);
+void						DECL STDC	engiSetComment(
+												SdaiInstance			instance,
+												SdaiString				comment
+											);
 
 #ifdef __cplusplus
 	}
@@ -6370,19 +6706,19 @@ static	inline	void	engiSetComment(
 #endif
 
 //
-//		engiGetInstanceLocalId                                  (https://rdf.bg/ifcdoc/CP64/engiGetInstanceLocalId.html)
+//		engiGetInstanceLocalId                                  (https://rdf.bg/ifcdoc/index.html?topic=engiGetInstanceLocalId&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				ExpressID				returns								OUT
 //
 //	...
 //
-ExpressID		DECL STDC	engiGetInstanceLocalId(
-									SdaiInstance			instance
-								);
+ExpressID					DECL STDC	engiGetInstanceLocalId(
+												SdaiInstance			instance
+											);
 
 //
-//		sdaiTestAttr                                            (https://rdf.bg/ifcdoc/CP64/sdaiTestAttr.html)
+//		sdaiTestAttr                                            (https://rdf.bg/ifcdoc/index.html?topic=sdaiTestAttr&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAttr			attribute							IN
 //
@@ -6390,13 +6726,13 @@ ExpressID		DECL STDC	engiGetInstanceLocalId(
 //
 //	...
 //
-int_t			DECL STDC	sdaiTestAttr(
-									SdaiInstance			instance,
-									const SdaiAttr			attribute
-								);
+int_t						DECL STDC	sdaiTestAttr(
+												SdaiInstance			instance,
+												const SdaiAttr			attribute
+											);
 
 //
-//		sdaiTestAttrBN                                          (https://rdf.bg/ifcdoc/CP64/sdaiTestAttrBN.html)
+//		sdaiTestAttrBN                                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiTestAttrBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //
@@ -6410,10 +6746,10 @@ int_t			DECL STDC	sdaiTestAttr(
 //				attributeName
 //			);
 //
-int_t			DECL STDC	sdaiTestAttrBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName
-								);
+int_t						DECL STDC	sdaiTestAttrBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -6437,7 +6773,7 @@ static	inline	int_t	sdaiTestAttrBN(
 #endif
 
 //
-//		sdaiCreateInstanceEI                                    (https://rdf.bg/ifcdoc/CP64/sdaiCreateInstanceEI.html)
+//		sdaiCreateInstanceEI                                    (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateInstanceEI&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiEntity				entity								IN
 //				ExpressID				expressID							IN
@@ -6446,14 +6782,14 @@ static	inline	int_t	sdaiTestAttrBN(
 //
 //	This call creates an instance at a specific given express ID, the instance is only created if the express ID was not used yet.
 //
-SdaiInstance	DECL STDC	sdaiCreateInstanceEI(
-									SdaiModel				model,
-									SdaiEntity				entity,
-									ExpressID				expressID
-								);
+SdaiInstance				DECL STDC	sdaiCreateInstanceEI(
+												SdaiModel				model,
+												SdaiEntity				entity,
+												ExpressID				expressID
+											);
 
 //
-//		sdaiCreateInstanceBNEI                                  (https://rdf.bg/ifcdoc/CP64/sdaiCreateInstanceBNEI.html)
+//		sdaiCreateInstanceBNEI                                  (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateInstanceBNEI&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				entityName							IN
 //				ExpressID				expressID							IN
@@ -6462,11 +6798,11 @@ SdaiInstance	DECL STDC	sdaiCreateInstanceEI(
 //
 //	This call creates an instance at a specific given express ID, the instance is only created if the express ID was not used yet.
 //
-SdaiInstance	DECL STDC	sdaiCreateInstanceBNEI(
-									SdaiModel				model,
-									SdaiString				entityName,
-									ExpressID				expressID
-								);
+SdaiInstance				DECL STDC	sdaiCreateInstanceBNEI(
+												SdaiModel				model,
+												SdaiString				entityName,
+												ExpressID				expressID
+											);
 
 #ifdef __cplusplus
 	}
@@ -6492,7 +6828,7 @@ static	inline	SdaiInstance	sdaiCreateInstanceBNEI(
 #endif
 
 //
-//		sdaiCreateIterator                                      (https://rdf.bg/ifcdoc/CP64/sdaiCreateIterator.html)
+//		sdaiCreateIterator                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiCreateIterator&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //
 //				SdaiIterator			returns								OUT
@@ -6501,48 +6837,48 @@ static	inline	SdaiInstance	sdaiCreateInstanceBNEI(
 //	The iterator is positioned as if the sdaiBeginning function had been executed such that so that no
 //	member of the aggregate is referenced as the current member.
 //
-SdaiIterator	DECL STDC	sdaiCreateIterator(
-									const SdaiAggr			aggregate
-								);
+SdaiIterator				DECL STDC	sdaiCreateIterator(
+												const SdaiAggr			aggregate
+											);
 
 //
-//		sdaiDeleteIterator                                      (https://rdf.bg/ifcdoc/CP64/sdaiDeleteIterator.html)
+//		sdaiDeleteIterator                                      (https://rdf.bg/ifcdoc/index.html?topic=sdaiDeleteIterator&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				void					returns
 //
 //	This function deletes the specified iterator.
 //
-void			DECL STDC	sdaiDeleteIterator(
-									SdaiIterator			iterator
-								);
+void						DECL STDC	sdaiDeleteIterator(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiBeginning                                           (https://rdf.bg/ifcdoc/CP64/sdaiBeginning.html)
+//		sdaiBeginning                                           (https://rdf.bg/ifcdoc/index.html?topic=sdaiBeginning&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				void					returns
 //
 //	The function positions the iterator at the beginning of its associated aggregate instance such that there is no current member.
 //
-void			DECL STDC	sdaiBeginning(
-									SdaiIterator			iterator
-								);
+void						DECL STDC	sdaiBeginning(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiNext                                                (https://rdf.bg/ifcdoc/CP64/sdaiNext.html)
+//		sdaiNext                                                (https://rdf.bg/ifcdoc/index.html?topic=sdaiNext&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				SdaiBoolean				returns								OUT
 //
 //	This function positions the iterator to the succeeding member of the associated aggregate instance.
 //
-SdaiBoolean		DECL STDC	sdaiNext(
-									SdaiIterator			iterator
-								);
+SdaiBoolean					DECL STDC	sdaiNext(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiPrevious                                            (https://rdf.bg/ifcdoc/CP64/sdaiPrevious.html)
+//		sdaiPrevious                                            (https://rdf.bg/ifcdoc/index.html?topic=sdaiPrevious&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				int_t					returns								OUT
@@ -6553,24 +6889,24 @@ SdaiBoolean		DECL STDC	sdaiNext(
 //	If the iterator is at the beginning of the aggregate no repositioning occur.
 //	If the iterator references the first member of the aggregate, the iterator is set at the beginning so there is no current member.
 //
-int_t			DECL STDC	sdaiPrevious(
-									SdaiIterator			iterator
-								);
+int_t						DECL STDC	sdaiPrevious(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiEnd                                                 (https://rdf.bg/ifcdoc/CP64/sdaiEnd.html)
+//		sdaiEnd                                                 (https://rdf.bg/ifcdoc/index.html?topic=sdaiEnd&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				void					returns
 //
 //	This function positions the specified iterator at the end of the ordered aggregate instance members such that there is no current member.
 //
-void			DECL STDC	sdaiEnd(
-									SdaiIterator			iterator
-								);
+void						DECL STDC	sdaiEnd(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiIsMember                                            (https://rdf.bg/ifcdoc/CP64/sdaiIsMember.html)
+//		sdaiIsMember                                            (https://rdf.bg/ifcdoc/index.html?topic=sdaiIsMember&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
@@ -6591,40 +6927,40 @@ void			DECL STDC	sdaiEnd(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiIsMember (sdaiINTEGER, &val);							ifcengine.sdaiIsMember (ifcengine.sdaiINTEGER, ref val);
+//							sdaiIsMember (sdaiINTEGER, &val);							IFCEngine.sdaiIsMember (IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiIsMember (sdaiREAL, &val);								ifcengine.sdaiIsMember (ifcengine.sdaiREAL, ref val);
+//							sdaiIsMember (sdaiREAL, &val);								IFCEngine.sdaiIsMember (IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiIsMember (sdaiBOOLEAN, &val);							ifcengine.sdaiIsMember (ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiIsMember (sdaiBOOLEAN, &val);							IFCEngine.sdaiIsMember (IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiIsMember (sdaiLOGICAL, val);							ifcengine.sdaiIsMember (ifcengine.sdaiLOGICAL, val);
+//							sdaiIsMember (sdaiLOGICAL, val);							IFCEngine.sdaiIsMember (IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiIsMember (sdaiENUM, val);								ifcengine.sdaiIsMember (ifcengine.sdaiENUM, val);
+//							sdaiIsMember (sdaiENUM, val);								IFCEngine.sdaiIsMember (IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiIsMember (sdaiBINARY, val);								ifcengine.sdaiIsMember (ifcengine.sdaiBINARY, val);
+//							sdaiIsMember (sdaiBINARY, val);								IFCEngine.sdaiIsMember (IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiIsMember (sdaiSTRING, val);								ifcengine.sdaiIsMember (ifcengine.sdaiSTRING, val);
+//							sdaiIsMember (sdaiSTRING, val);								IFCEngine.sdaiIsMember (IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiIsMember (sdaiUNICODE, val);							ifcengine.sdaiIsMember (ifcengine.sdaiUNICODE, val);
+//							sdaiIsMember (sdaiUNICODE, val);							IFCEngine.sdaiIsMember (IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiIsMember (sdaiEXPRESSSTRING, val);						ifcengine.sdaiIsMember (ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiIsMember (sdaiEXPRESSSTRING, val);						IFCEngine.sdaiIsMember (IFCEngine.sdaiEXPRESSSTRING, val);
 //
 //	sdaiINSTANCE			SdaiInstance val = ...										int_t val = ...
-//							sdaiIsMember (sdaiINSTANCE, val);							ifcengine.sdaiIsMember (ifcengine.sdaiINSTANCE, val);
+//							sdaiIsMember (sdaiINSTANCE, val);							IFCEngine.sdaiIsMember (IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = ...											int_t val = ...
-//							sdaiIsMember (sdaiAGGR, val);								ifcengine.sdaiIsMember (ifcengine.sdaiAGGR, val);
+//							sdaiIsMember (sdaiAGGR, val);								IFCEngine.sdaiIsMember (IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					SdaiADB val = ...											int_t val = ...
-//							sdaiIsMember (sdaiADB, val);								ifcengine.sdaiIsMember (ifcengine.sdaiADB, val);
+//							sdaiIsMember (sdaiADB, val);								IFCEngine.sdaiIsMember (IFCEngine.sdaiADB, val);
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
@@ -6648,11 +6984,11 @@ void			DECL STDC	sdaiEnd(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-SdaiBoolean		DECL STDC	sdaiIsMember(
-									SdaiAggr				aggregate,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+SdaiBoolean					DECL STDC	sdaiIsMember(
+												SdaiAggr				aggregate,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -6693,7 +7029,7 @@ static	inline	SdaiBoolean	sdaiIsMember(
 #endif
 
 //
-//		sdaiGetAggrElementBoundByItr                            (https://rdf.bg/ifcdoc/CP64/sdaiGetAggrElementBoundByItr.html)
+//		sdaiGetAggrElementBoundByItr                            (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAggrElementBoundByItr&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				SdaiInteger				returns								OUT
@@ -6701,12 +7037,12 @@ static	inline	SdaiBoolean	sdaiIsMember(
 //	The function returns the current value of the real precision, the string width, or the binary width
 //	for the current member referenced by the specified iterator.
 //
-SdaiInteger		DECL STDC	sdaiGetAggrElementBoundByItr(
-									SdaiIterator			iterator
-								);
+SdaiInteger					DECL STDC	sdaiGetAggrElementBoundByItr(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiGetAggrElementBoundByIndex                          (https://rdf.bg/ifcdoc/CP64/sdaiGetAggrElementBoundByIndex.html)
+//		sdaiGetAggrElementBoundByIndex                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAggrElementBoundByIndex&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //				SdaiAggrIndex			index								IN
 //
@@ -6715,61 +7051,61 @@ SdaiInteger		DECL STDC	sdaiGetAggrElementBoundByItr(
 //	The function returns the current value of the real precision, the string width, or the binary width 
 //	of the aggregate element at the specified index position in the specified ordered aggregate instance.
 //
-SdaiInteger		DECL STDC	sdaiGetAggrElementBoundByIndex(
-									SdaiAggr				aggregate,
-									SdaiAggrIndex			index
-								);
+SdaiInteger					DECL STDC	sdaiGetAggrElementBoundByIndex(
+												SdaiAggr				aggregate,
+												SdaiAggrIndex			index
+											);
 
 //
-//		sdaiGetLowerBound                                       (https://rdf.bg/ifcdoc/CP64/sdaiGetLowerBound.html)
+//		sdaiGetLowerBound                                       (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetLowerBound&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //
 //				SdaiInteger				returns								OUT
 //
 //	The function returns the current value of the lower bound, or index, of the specified aggregate instance.
 //
-SdaiInteger		DECL STDC	sdaiGetLowerBound(
-									SdaiAggr				aggregate
-								);
+SdaiInteger					DECL STDC	sdaiGetLowerBound(
+												SdaiAggr				aggregate
+											);
 
 //
-//		sdaiGetUpperBound                                       (https://rdf.bg/ifcdoc/CP64/sdaiGetUpperBound.html)
+//		sdaiGetUpperBound                                       (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetUpperBound&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //
 //				SdaiInteger				returns								OUT
 //
 //	The function returns the current value of the upper bound, or index, of the specified aggregate instance.
 //
-SdaiInteger		DECL STDC	sdaiGetUpperBound(
-									SdaiAggr				aggregate
-								);
+SdaiInteger					DECL STDC	sdaiGetUpperBound(
+												SdaiAggr				aggregate
+											);
 
 //
-//		sdaiGetLowerIndex                                       (https://rdf.bg/ifcdoc/CP64/sdaiGetLowerIndex.html)
+//		sdaiGetLowerIndex                                       (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetLowerIndex&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //
 //				SdaiInteger				returns								OUT
 //
 //	The function returns the value of the lower index of the specified array instance when it was created.
 //
-SdaiInteger		DECL STDC	sdaiGetLowerIndex(
-									SdaiAggr				aggregate
-								);
+SdaiInteger					DECL STDC	sdaiGetLowerIndex(
+												SdaiAggr				aggregate
+											);
 
 //
-//		sdaiGetUpperIndex                                       (https://rdf.bg/ifcdoc/CP64/sdaiGetUpperIndex.html)
+//		sdaiGetUpperIndex                                       (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetUpperIndex&lang=CP64)
 //				SdaiAggr				aggregate							IN
 //
 //				SdaiInteger				returns								OUT
 //
 //	The function returns the value of the upper index of the specified array instance when it was created.
 //
-SdaiInteger		DECL STDC	sdaiGetUpperIndex(
-									SdaiAggr				aggregate
-								);
+SdaiInteger					DECL STDC	sdaiGetUpperIndex(
+												SdaiAggr				aggregate
+											);
 
 //
-//		sdaiUnsetArrayByIndex                                   (https://rdf.bg/ifcdoc/CP64/sdaiUnsetArrayByIndex.html)
+//		sdaiUnsetArrayByIndex                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiUnsetArrayByIndex&lang=CP64)
 //				SdaiArray				array								IN
 //				SdaiAggrIndex			index								IN
 //
@@ -6778,13 +7114,13 @@ SdaiInteger		DECL STDC	sdaiGetUpperIndex(
 //	The function restores the unset (not assigned a value) status of the member
 //	of the specified array at the specified index position.
 //
-void			DECL STDC	sdaiUnsetArrayByIndex(
-									SdaiArray				array,
-									SdaiAggrIndex			index
-								);
+void						DECL STDC	sdaiUnsetArrayByIndex(
+												SdaiArray				array,
+												SdaiAggrIndex			index
+											);
 
 //
-//		sdaiUnsetArrayByItr                                     (https://rdf.bg/ifcdoc/CP64/sdaiUnsetArrayByItr.html)
+//		sdaiUnsetArrayByItr                                     (https://rdf.bg/ifcdoc/index.html?topic=sdaiUnsetArrayByItr&lang=CP64)
 //				SdaiIterator			iterator							IN
 //
 //				void					returns
@@ -6792,12 +7128,12 @@ void			DECL STDC	sdaiUnsetArrayByIndex(
 //	The function restores the unset (not assigned a value) status of a member at the
 //	position identified by the iterator in the array associated with the iterator.
 //
-void			DECL STDC	sdaiUnsetArrayByItr(
-									SdaiIterator			iterator
-								);
+void						DECL STDC	sdaiUnsetArrayByItr(
+												SdaiIterator			iterator
+											);
 
 //
-//		sdaiReindexArray                                        (https://rdf.bg/ifcdoc/CP64/sdaiReindexArray.html)
+//		sdaiReindexArray                                        (https://rdf.bg/ifcdoc/index.html?topic=sdaiReindexArray&lang=CP64)
 //				SdaiArray				array								IN
 //
 //				void					returns
@@ -6805,12 +7141,12 @@ void			DECL STDC	sdaiUnsetArrayByItr(
 //	The function resizes the specified array instance setting the lower, or upper index,
 //	or both, based upon the current population of the application schema.
 //
-void			DECL STDC	sdaiReindexArray(
-									SdaiArray				array
-								);
+void						DECL STDC	sdaiReindexArray(
+												SdaiArray				array
+											);
 
 //
-//		sdaiResetArrayIndex                                     (https://rdf.bg/ifcdoc/CP64/sdaiResetArrayIndex.html)
+//		sdaiResetArrayIndex                                     (https://rdf.bg/ifcdoc/index.html?topic=sdaiResetArrayIndex&lang=CP64)
 //				SdaiArray				array								IN
 //				SdaiAggrIndex			lower								IN
 //				SdaiAggrIndex			upper								IN
@@ -6820,14 +7156,14 @@ void			DECL STDC	sdaiReindexArray(
 //	The function shall resizes the specified array instance setting the lower and upper
 //	index with the specified values.
 //
-void			DECL STDC	sdaiResetArrayIndex(
-									SdaiArray				array,
-									SdaiAggrIndex			lower,
-									SdaiAggrIndex			upper
-								);
+void						DECL STDC	sdaiResetArrayIndex(
+												SdaiArray				array,
+												SdaiAggrIndex			lower,
+												SdaiAggrIndex			upper
+											);
 
 //
-//		engiEnableDerivedAttributes                             (https://rdf.bg/ifcdoc/CP64/engiEnableDerivedAttributes.html)
+//		engiEnableDerivedAttributes                             (https://rdf.bg/ifcdoc/index.html?topic=engiEnableDerivedAttributes&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiBoolean				enable								IN
 //
@@ -6836,13 +7172,13 @@ void			DECL STDC	sdaiResetArrayIndex(
 //	The function enables calculation of derived attributes for sdaiGetAttr(BN) and other get value functions and dynamic aggregation indexes.
 //	Returns success flag.
 //
-SdaiBoolean		DECL STDC	engiEnableDerivedAttributes(
-									SdaiModel				model,
-									SdaiBoolean				enable
-								);
+SdaiBoolean					DECL STDC	engiEnableDerivedAttributes(
+												SdaiModel				model,
+												SdaiBoolean				enable
+											);
 
 //
-//		engiEvaluateAllDerivedAttributes                        (https://rdf.bg/ifcdoc/CP64/engiEvaluateAllDerivedAttributes.html)
+//		engiEvaluateAllDerivedAttributes                        (https://rdf.bg/ifcdoc/index.html?topic=engiEvaluateAllDerivedAttributes&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiBoolean				includeNullValues					IN
 //
@@ -6850,13 +7186,26 @@ SdaiBoolean		DECL STDC	engiEnableDerivedAttributes(
 //
 //	The function evaluates and replaces all * with values, optionally can handle $ values as derived attributes.
 //
-void			DECL STDC	engiEvaluateAllDerivedAttributes(
-									SdaiModel				model,
-									SdaiBoolean				includeNullValues
-								);
+void						DECL STDC	engiEvaluateAllDerivedAttributes(
+												SdaiModel				model,
+												SdaiBoolean				includeNullValues
+											);
 
 //
-//		setSegmentation                                         (https://rdf.bg/ifcdoc/CP64/setSegmentation.html)
+//		engiIsComplexEntity                                     (https://rdf.bg/ifcdoc/index.html?topic=engiIsComplexEntity&lang=CP64)
+//				SdaiEntity				entity								IN
+//
+//				bool					returns								OUT
+//
+//	The function checks if instances of the specified entity are complex instances.
+//	You can use engiGetEntityParentEx to list components.
+//
+bool						DECL STDC	engiIsComplexEntity(
+												SdaiEntity				entity
+											);
+
+//
+//		setSegmentation                                         (https://rdf.bg/ifcdoc/index.html?topic=setSegmentation&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					segmentationParts					IN
 //				double					segmentationLength					IN
@@ -6872,14 +7221,14 @@ void			DECL STDC	engiEvaluateAllDerivedAttributes(
 //	For example a slightly curved wall with large size will get much more precise segmentation as the segmentLength
 //	will force the segmentation for the wall to increase.
 //
-void			DECL STDC	setSegmentation(
-									SdaiModel				model,
-									int_t					segmentationParts,
-									double					segmentationLength
-								);
+void						DECL STDC	setSegmentation(
+												SdaiModel				model,
+												int_t					segmentationParts,
+												double					segmentationLength
+											);
 
 //
-//		getSegmentation                                         (https://rdf.bg/ifcdoc/CP64/getSegmentation.html)
+//		getSegmentation                                         (https://rdf.bg/ifcdoc/index.html?topic=getSegmentation&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					* segmentationParts					IN / OUT
 //				double					* segmentationLength				IN / OUT
@@ -6892,14 +7241,14 @@ void			DECL STDC	setSegmentation(
 //		segmentationParts  = 36
 //		segmentationLength = 0.
 //
-void			DECL STDC	getSegmentation(
-									SdaiModel				model,
-									int_t					* segmentationParts,
-									double					* segmentationLength
-								);
+void						DECL STDC	getSegmentation(
+												SdaiModel				model,
+												int_t					* segmentationParts,
+												double					* segmentationLength
+											);
 
 //
-//		setEpsilon                                              (https://rdf.bg/ifcdoc/CP64/setEpsilon.html)
+//		setEpsilon                                              (https://rdf.bg/ifcdoc/index.html?topic=setEpsilon&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					mask								IN
 //				double					absoluteEpsilon						IN
@@ -6909,15 +7258,15 @@ void			DECL STDC	getSegmentation(
 //
 //	...
 //
-void			DECL STDC	setEpsilon(
-									SdaiModel				model,
-									int_t					mask,
-									double					absoluteEpsilon,
-									double					relativeEpsilon
-								);
+void						DECL STDC	setEpsilon(
+												SdaiModel				model,
+												int_t					mask,
+												double					absoluteEpsilon,
+												double					relativeEpsilon
+											);
 
 //
-//		getEpsilon                                              (https://rdf.bg/ifcdoc/CP64/getEpsilon.html)
+//		getEpsilon                                              (https://rdf.bg/ifcdoc/index.html?topic=getEpsilon&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					mask								IN
 //				double					* absoluteEpsilon					IN / OUT
@@ -6927,19 +7276,19 @@ void			DECL STDC	setEpsilon(
 //
 //	...
 //
-int_t			DECL STDC	getEpsilon(
-									SdaiModel				model,
-									int_t					mask,
-									double					* absoluteEpsilon,
-									double					* relativeEpsilon
-								);
+int_t						DECL STDC	getEpsilon(
+												SdaiModel				model,
+												int_t					mask,
+												double					* absoluteEpsilon,
+												double					* relativeEpsilon
+											);
 
 //
 //  Controling API Calls
 //
 
 //
-//		circleSegments                                          (https://rdf.bg/ifcdoc/CP64/circleSegments.html)
+//		circleSegments                                          (https://rdf.bg/ifcdoc/index.html?topic=circleSegments&lang=CP64)
 //				int_t					circles								IN
 //				int_t					smallCircles						IN
 //
@@ -6952,13 +7301,13 @@ int_t			DECL STDC	getEpsilon(
 //		getSegmentation(model, nullptr, &segmentationLength);
 //		setSegmentation(model, circles, segmentationLength);
 //
-void			DECL STDC	circleSegments(
-									int_t					circles,
-									int_t					smallCircles
-								);
+void						DECL STDC	circleSegments(
+												int_t					circles,
+												int_t					smallCircles
+											);
 
 //
-//		setMaximumSegmentationLength                            (https://rdf.bg/ifcdoc/CP64/setMaximumSegmentationLength.html)
+//		setMaximumSegmentationLength                            (https://rdf.bg/ifcdoc/index.html?topic=setMaximumSegmentationLength&lang=CP64)
 //				SdaiModel				model								IN
 //				double					length								IN
 //
@@ -6971,13 +7320,13 @@ void			DECL STDC	circleSegments(
 //		getSegmentation(model, &segmentationParts, nullptr);
 //		setSegmentation(model, segmentationParts, length);
 //
-void			DECL STDC	setMaximumSegmentationLength(
-									SdaiModel				model,
-									double					length
-								);
+void						DECL STDC	setMaximumSegmentationLength(
+												SdaiModel				model,
+												double					length
+											);
 
 //
-//		getProjectUnitConversionFactor                          (https://rdf.bg/ifcdoc/CP64/getProjectUnitConversionFactor.html)
+//		getProjectUnitConversionFactor                          (https://rdf.bg/ifcdoc/index.html?topic=getProjectUnitConversionFactor&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				unitType							IN
 //				SdaiString				* unitPrefix						IN / OUT
@@ -6986,15 +7335,21 @@ void			DECL STDC	setMaximumSegmentationLength(
 //
 //				double					returns								OUT
 //
-//	...
+//	This function will return the conversion factor compared to the base SI unit.
 //
-double			DECL STDC	getProjectUnitConversionFactor(
-									SdaiModel				model,
-									SdaiString				unitType,
-									SdaiString				* unitPrefix,
-									SdaiString				* unitName,
-									SdaiString				* SIUnitName
-								);
+//	The possible unitType values are all enumeration values from enumeration type IfcUnitEnum.
+//
+//	For example getProjectUnitConversionFactor(model, "LENGTHUNIT") returns 0.001 in case of MilliMeters.
+//
+//	Optional arguments unitPrefix (for example "MILLI"), unitName (if defined) and SIUnitName (for example "METRE") can be requested.
+//
+double						DECL STDC	getProjectUnitConversionFactor(
+												SdaiModel				model,
+												SdaiString				unitType,
+												SdaiString				* unitPrefix,
+												SdaiString				* unitName,
+												SdaiString				* SIUnitName
+											);
 
 #ifdef __cplusplus
 	}
@@ -7019,27 +7374,146 @@ static	inline	double	getProjectUnitConversionFactor(
 				);
 }
 
+//
+//
+static	inline	double	getProjectUnitConversionFactor(
+								SdaiModel				model,
+								SdaiString				unitType
+							)
+{
+	return	getProjectUnitConversionFactor(
+					model,
+					unitType,
+					(SdaiString*) nullptr,				//	unitPrefix
+					(SdaiString*) nullptr,				//	unitName
+					(SdaiString*) nullptr				//	SIUnitName
+				);
+}
+
+//
+//
+static	inline	double	getProjectUnitConversionFactor(
+								SdaiModel				model,
+								char					* unitType
+							)
+{
+	return	getProjectUnitConversionFactor(
+					model,
+					(SdaiString) unitType
+				);
+}
+
 //}} End C++ polymorphic versions
 	extern "C" {
 #endif
 
 //
-//		getUnitInstanceConversionFactor                         (https://rdf.bg/ifcdoc/CP64/getUnitInstanceConversionFactor.html)
+//		getProjectUnitConversionFactorW                         (https://rdf.bg/ifcdoc/index.html?topic=getProjectUnitConversionFactorW&lang=CP64)
+//				SdaiModel				model								IN
+//				const wchar_t			* unitType							IN
+//				const wchar_t			** unitPrefix						IN / OUT
+//				const wchar_t			** unitName							IN / OUT
+//				const wchar_t			** SIUnitName						IN / OUT
+//
+//				double					returns								OUT
+//
+//	This function will return the conversion factor compared to the base SI unit.
+//
+//	The possible unitType values are all enumeration values from enumeration type IfcUnitEnum.
+//
+//	For example getProjectUnitConversionFactorW(model, L"LENGTHUNIT") returns 0.001 in case of MilliMeters.
+//
+//	Optional arguments unitPrefix (for example L"MILLI"), unitName (if defined) and SIUnitName (for example L"METRE") can be requested.
+//
+double						DECL STDC	getProjectUnitConversionFactorW(
+												SdaiModel				model,
+												const wchar_t			* unitType,
+												const wchar_t			** unitPrefix,
+												const wchar_t			** unitName,
+												const wchar_t			** SIUnitName
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	double	getProjectUnitConversionFactorW(
+								SdaiModel				model,
+								wchar_t					* unitType,
+								wchar_t					** unitPrefix,
+								wchar_t					** unitName,
+								wchar_t					** SIUnitName
+							)
+{
+	return	getProjectUnitConversionFactorW(
+					model,
+					(const wchar_t*) unitType,
+					(const wchar_t**) unitPrefix,
+					(const wchar_t**) unitName,
+					(const wchar_t**) SIUnitName
+				);
+}
+
+//
+//
+static	inline	double	getProjectUnitConversionFactorW(
+								SdaiModel				model,
+								const wchar_t			* unitType
+							)
+{
+	return	getProjectUnitConversionFactorW(
+					model,
+					unitType,
+					(const wchar_t**) nullptr,			//	unitPrefix
+					(const wchar_t**) nullptr,			//	unitName
+					(const wchar_t**) nullptr			//	SIUnitName
+				);
+}
+
+//
+//
+static	inline	double	getProjectUnitConversionFactorW(
+								SdaiModel				model,
+								wchar_t					* unitType
+							)
+{
+	return	getProjectUnitConversionFactorW(
+					model,
+					(const wchar_t*) unitType
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		getUnitInstanceConversionFactor                         (https://rdf.bg/ifcdoc/index.html?topic=getUnitInstanceConversionFactor&lang=CP64)
 //				SdaiInstance			unitInstance						IN
+//				SdaiString				* unitType							IN / OUT
 //				SdaiString				* unitPrefix						IN / OUT
 //				SdaiString				* unitName							IN / OUT
 //				SdaiString				* SIUnitName						IN / OUT
 //
 //				double					returns								OUT
 //
-//	...
+//	This function will return the conversion factor compared to the base SI unit.
 //
-double			DECL STDC	getUnitInstanceConversionFactor(
-									SdaiInstance			unitInstance,
-									SdaiString				* unitPrefix,
-									SdaiString				* unitName,
-									SdaiString				* SIUnitName
-								);
+//	The unitType is derived from the instance.
+//
+//	For example getUnitInstanceConversionFactor(myInstance) returns 0.001 in case of MilliMeters if the instance defines a length unit.
+//
+//	Optional arguments unitType (for example "LENGTHUNIT"), unitPrefix (for example "MILLI"), unitName (if defined) and SIUnitName (for example "METRE") can be requested.
+//
+double						DECL STDC	getUnitInstanceConversionFactor(
+												SdaiInstance			unitInstance,
+												SdaiString				* unitType,
+												SdaiString				* unitPrefix,
+												SdaiString				* unitName,
+												SdaiString				* SIUnitName
+											);
 
 #ifdef __cplusplus
 	}
@@ -7049,6 +7523,7 @@ double			DECL STDC	getUnitInstanceConversionFactor(
 //
 static	inline	double	getUnitInstanceConversionFactor(
 								SdaiInstance			unitInstance,
+								char					** unitType,
 								char					** unitPrefix,
 								char					** unitName,
 								char					** SIUnitName
@@ -7056,6 +7531,7 @@ static	inline	double	getUnitInstanceConversionFactor(
 {
 	return	getUnitInstanceConversionFactor(
 					unitInstance,
+					(SdaiString*) unitType,
 					(SdaiString*) unitPrefix,
 					(SdaiString*) unitName,
 					(SdaiString*) SIUnitName
@@ -7067,7 +7543,60 @@ static	inline	double	getUnitInstanceConversionFactor(
 #endif
 
 //
-//		setBRepProperties                                       (https://rdf.bg/ifcdoc/CP64/setBRepProperties.html)
+//		getUnitInstanceConversionFactorW                        (https://rdf.bg/ifcdoc/index.html?topic=getUnitInstanceConversionFactorW&lang=CP64)
+//				SdaiInstance			unitInstance						IN
+//				const wchar_t			** unitType							IN / OUT
+//				const wchar_t			** unitPrefix						IN / OUT
+//				const wchar_t			** unitName							IN / OUT
+//				const wchar_t			** SIUnitName						IN / OUT
+//
+//				double					returns								OUT
+//
+//	This function will return the conversion factor compared to the base SI unit.
+//
+//	The unitType is derived from the instance.
+//
+//	For example getUnitInstanceConversionFactorW(myInstance) returns 0.001 in case of MilliMeters if the instance defines a length unit.
+//
+//	Optional arguments unitType (for example L"LENGTHUNIT"), unitPrefix (for example L"MILLI"), unitName (if defined) and SIUnitName (for example L"METRE") can be requested.
+//
+double						DECL STDC	getUnitInstanceConversionFactorW(
+												SdaiInstance			unitInstance,
+												const wchar_t			** unitType,
+												const wchar_t			** unitPrefix,
+												const wchar_t			** unitName,
+												const wchar_t			** SIUnitName
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	double	getUnitInstanceConversionFactorW(
+								SdaiInstance			unitInstance,
+								wchar_t					** unitType,
+								wchar_t					** unitPrefix,
+								wchar_t					** unitName,
+								wchar_t					** SIUnitName
+							)
+{
+	return	getUnitInstanceConversionFactorW(
+					unitInstance,
+					(const wchar_t**) unitType,
+					(const wchar_t**) unitPrefix,
+					(const wchar_t**) unitName,
+					(const wchar_t**) SIUnitName
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		setBRepProperties                                       (https://rdf.bg/ifcdoc/index.html?topic=setBRepProperties&lang=CP64)
 //				SdaiModel				model								IN
 //				int64_t					consistencyCheck					IN
 //				double					fraction							IN
@@ -7076,7 +7605,13 @@ static	inline	double	getUnitInstanceConversionFactor(
 //
 //				void					returns
 //
-//	This call can be used to optimize Boundary Representation geometries.
+//	This call can be used to optimize Boundary Representation or Mesh geometries.
+//
+//	In many cases geometry within an IFC file is not semantically rich similar to an extruded profile or polygon,
+//	bounded surfaces or results from boolean operations on top of basic parametric shapes. Depending on how such geometries are stored very often
+//	only vertices and triangles or polygons based on these vertices are available. Looking at the shape however, they meant to represent often 
+//	parametric surfaces. In case normal and surface boundary information is missing in the IFC file this call allows automatic recalculation of such
+//	information.
 //
 //		consistencyCheck
 //			bit0  (1)		merge elements in the vertex array are duplicated (epsilon used as distance)
@@ -7100,19 +7635,19 @@ static	inline	double	getUnitInstanceConversionFactor(
 //			then it will be defined as equal
 //
 //		maxVerticesSize
-//			if 0 this setting is applied to BoundaryRepresentation based geometries
-//			if larger than 0 it is applied to all BoundaryRepresentation based geometries with vertices size smaller or equal to the given number
+//			if 0 this setting is applied to all BoundaryRepresentation/Mesh based geometries
+//			if larger than 0 it is applied to BoundaryRepresentation/Mesh based geometries with vertices size smaller or equal to the given number
 //
-void			DECL STDC	setBRepProperties(
-									SdaiModel				model,
-									int64_t					consistencyCheck,
-									double					fraction,
-									double					epsilon,
-									int_t					maxVerticesSize
-								);
+void						DECL STDC	setBRepProperties(
+												SdaiModel				model,
+												int64_t					consistencyCheck,
+												double					fraction,
+												double					epsilon,
+												int_t					maxVerticesSize
+											);
 
 //
-//		cleanMemory                                             (https://rdf.bg/ifcdoc/CP64/cleanMemory.html)
+//		cleanMemory                                             (https://rdf.bg/ifcdoc/index.html?topic=cleanMemory&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					mode								IN
 //
@@ -7125,25 +7660,25 @@ void			DECL STDC	setBRepProperties(
 //		3	cached and non-cached geometry tree structures
 //		4	clean memory allocated within a session for ADB structures and string values (including enumerations requested as wide char).
 //
-void			DECL STDC	cleanMemory(
-									SdaiModel				model,
-									int_t					mode
-								);
+void						DECL STDC	cleanMemory(
+												SdaiModel				model,
+												int_t					mode
+											);
 
 //
-//		internalGetP21Line                                      (https://rdf.bg/ifcdoc/CP64/internalGetP21Line.html)
+//		internalGetP21Line                                      (https://rdf.bg/ifcdoc/index.html?topic=internalGetP21Line&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				ExpressID				returns								OUT
 //
 //	Returns the line STEP/Express ID of an instance
 //
-ExpressID		DECL STDC	internalGetP21Line(
-									SdaiInstance			instance
-								);
+ExpressID					DECL STDC	internalGetP21Line(
+												SdaiInstance			instance
+											);
 
 //
-//		internalForceInstanceFromP21Line                        (https://rdf.bg/ifcdoc/CP64/internalForceInstanceFromP21Line.html)
+//		internalForceInstanceFromP21Line                        (https://rdf.bg/ifcdoc/index.html?topic=internalForceInstanceFromP21Line&lang=CP64)
 //				SdaiModel				model								IN
 //				ExpressID				P21Line								IN
 //
@@ -7151,13 +7686,13 @@ ExpressID		DECL STDC	internalGetP21Line(
 //
 //	Returns an instance based on the model and STEP/Express ID (even when the instance itself might be non-existant).
 //
-SdaiInstance	DECL STDC	internalForceInstanceFromP21Line(
-									SdaiModel				model,
-									ExpressID				P21Line
-								);
+SdaiInstance				DECL STDC	internalForceInstanceFromP21Line(
+												SdaiModel				model,
+												ExpressID				P21Line
+											);
 
 //
-//		internalGetInstanceFromP21Line                          (https://rdf.bg/ifcdoc/CP64/internalGetInstanceFromP21Line.html)
+//		internalGetInstanceFromP21Line                          (https://rdf.bg/ifcdoc/index.html?topic=internalGetInstanceFromP21Line&lang=CP64)
 //				SdaiModel				model								IN
 //				ExpressID				P21Line								IN
 //
@@ -7165,13 +7700,13 @@ SdaiInstance	DECL STDC	internalForceInstanceFromP21Line(
 //
 //	Returns an instance based on the model and STEP/Express ID
 //
-SdaiInstance	DECL STDC	internalGetInstanceFromP21Line(
-									SdaiModel				model,
-									ExpressID				P21Line
-								);
+SdaiInstance				DECL STDC	internalGetInstanceFromP21Line(
+												SdaiModel				model,
+												ExpressID				P21Line
+											);
 
 //
-//		internalGetXMLID                                        (https://rdf.bg/ifcdoc/CP64/internalGetXMLID.html)
+//		internalGetXMLID                                        (https://rdf.bg/ifcdoc/index.html?topic=internalGetXMLID&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				* XMLID								IN / OUT
 //
@@ -7179,10 +7714,10 @@ SdaiInstance	DECL STDC	internalGetInstanceFromP21Line(
 //
 //	In case an XML file is loaded the XML ID values are kept in memory and can be retrieved through this API call.
 //
-SdaiString		DECL STDC	internalGetXMLID(
-									SdaiInstance			instance,
-									SdaiString				* XMLID
-								);
+SdaiString					DECL STDC	internalGetXMLID(
+												SdaiInstance			instance,
+												SdaiString				* XMLID
+											);
 
 #ifdef __cplusplus
 	}
@@ -7218,7 +7753,7 @@ static	inline	SdaiString	internalGetXMLID(
 #endif
 
 //
-//		setStringUnicode                                        (https://rdf.bg/ifcdoc/CP64/setStringUnicode.html)
+//		setStringUnicode                                        (https://rdf.bg/ifcdoc/index.html?topic=setStringUnicode&lang=CP64)
 //				int_t					unicode								IN
 //
 //				int_t					returns								OUT
@@ -7229,21 +7764,21 @@ static	inline	SdaiString	internalGetXMLID(
 //		2 - char16_t*
 //		4 - char32_t*
 //
-int_t			DECL STDC	setStringUnicode(
-									int_t					unicode
-								);
+int_t						DECL STDC	setStringUnicode(
+												int_t					unicode
+											);
 
 //
-//		getStringUnicode                                        (https://rdf.bg/ifcdoc/CP64/getStringUnicode.html)
+//		getStringUnicode                                        (https://rdf.bg/ifcdoc/index.html?topic=getStringUnicode&lang=CP64)
 //				int_t					returns								OUT
 //
 //	...
 //
-int_t			DECL STDC	getStringUnicode(
-								);
+int_t						DECL STDC	getStringUnicode(
+											);
 
 //
-//		engiSetStringEncoding                                   (https://rdf.bg/ifcdoc/CP64/engiSetStringEncoding.html)
+//		engiSetStringEncoding                                   (https://rdf.bg/ifcdoc/index.html?topic=engiSetStringEncoding&lang=CP64)
 //				SdaiModel				model								IN
 //				enum_string_encoding	encoding							IN
 //
@@ -7253,13 +7788,13 @@ int_t			DECL STDC	getStringUnicode(
 //	if model is NULL it will set codepage for models, created after the call or for contexts when model is not known
 //	returns 1 when successful of 0 when fails.
 //
-int_t			DECL STDC	engiSetStringEncoding(
-									SdaiModel				model,
-									enum_string_encoding	encoding
-								);
+int_t						DECL STDC	engiSetStringEncoding(
+												SdaiModel				model,
+												enum_string_encoding	encoding
+											);
 
 //
-//		setFilter                                               (https://rdf.bg/ifcdoc/CP64/setFilter.html)
+//		setFilter                                               (https://rdf.bg/ifcdoc/index.html?topic=setFilter&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					setting								IN
 //				int_t					mask								IN
@@ -7268,14 +7803,14 @@ int_t			DECL STDC	engiSetStringEncoding(
 //
 //	...
 //
-void			DECL STDC	setFilter(
-									SdaiModel				model,
-									int_t					setting,
-									int_t					mask
-								);
+void						DECL STDC	setFilter(
+												SdaiModel				model,
+												int_t					setting,
+												int_t					mask
+											);
 
 //
-//		getFilter                                               (https://rdf.bg/ifcdoc/CP64/getFilter.html)
+//		getFilter                                               (https://rdf.bg/ifcdoc/index.html?topic=getFilter&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					mask								IN
 //
@@ -7283,17 +7818,47 @@ void			DECL STDC	setFilter(
 //
 //	...
 //
-int_t			DECL STDC	getFilter(
-									SdaiModel				model,
-									int_t					mask
-								);
+int_t						DECL STDC	getFilter(
+												SdaiModel				model,
+												int_t					mask
+											);
+
+//
+//		setSerialization                                        (https://rdf.bg/ifcdoc/index.html?topic=setSerialization&lang=CP64)
+//				SdaiModel				model								IN
+//				int_t					setting								IN
+//				int_t					mask								IN
+//
+//				void					returns
+//
+//	...
+//
+void						DECL STDC	setSerialization(
+												SdaiModel				model,
+												int_t					setting,
+												int_t					mask
+											);
+
+//
+//		getSerialization                                        (https://rdf.bg/ifcdoc/index.html?topic=getSerialization&lang=CP64)
+//				SdaiModel				model								IN
+//				int_t					mask								IN
+//
+//				int_t					returns								OUT
+//
+//	...
+//
+int_t						DECL STDC	getSerialization(
+												SdaiModel				model,
+												int_t					mask
+											);
 
 //
 //  Uncategorized API Calls
 //
 
 //
-//		xxxxGetEntityAndSubTypesExtent                          (https://rdf.bg/ifcdoc/CP64/xxxxGetEntityAndSubTypesExtent.html)
+//		xxxxGetEntityAndSubTypesExtent                          (https://rdf.bg/ifcdoc/index.html?topic=xxxxGetEntityAndSubTypesExtent&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiEntity				entity								IN
 //
@@ -7301,13 +7866,13 @@ int_t			DECL STDC	getFilter(
 //
 //	Model input parameter is irrelevant, but is required for backwards compatibility.
 //
-SdaiAggr		DECL STDC	xxxxGetEntityAndSubTypesExtent(
-									SdaiModel				model,
-									SdaiEntity				entity
-								);
+SdaiAggr					DECL STDC	xxxxGetEntityAndSubTypesExtent(
+												SdaiModel				model,
+												SdaiEntity				entity
+											);
 
 //
-//		xxxxGetEntityAndSubTypesExtentBN                        (https://rdf.bg/ifcdoc/CP64/xxxxGetEntityAndSubTypesExtentBN.html)
+//		xxxxGetEntityAndSubTypesExtentBN                        (https://rdf.bg/ifcdoc/index.html?topic=xxxxGetEntityAndSubTypesExtentBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				entityName							IN
 //
@@ -7322,10 +7887,10 @@ SdaiAggr		DECL STDC	xxxxGetEntityAndSubTypesExtent(
 //					)
 //			);
 //
-SdaiAggr		DECL STDC	xxxxGetEntityAndSubTypesExtentBN(
-									SdaiModel				model,
-									SdaiString				entityName
-								);
+SdaiAggr					DECL STDC	xxxxGetEntityAndSubTypesExtentBN(
+												SdaiModel				model,
+												SdaiString				entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -7349,19 +7914,19 @@ static	inline	SdaiAggr	xxxxGetEntityAndSubTypesExtentBN(
 #endif
 
 //
-//		xxxxGetAllInstances                                     (https://rdf.bg/ifcdoc/CP64/xxxxGetAllInstances.html)
+//		xxxxGetAllInstances                                     (https://rdf.bg/ifcdoc/index.html?topic=xxxxGetAllInstances&lang=CP64)
 //				SdaiModel				model								IN
 //
 //				SdaiAggr				returns								OUT
 //
 //	This call returns an aggregation containing all instances.
 //
-SdaiAggr		DECL STDC	xxxxGetAllInstances(
-									SdaiModel				model
-								);
+SdaiAggr					DECL STDC	xxxxGetAllInstances(
+												SdaiModel				model
+											);
 
 //
-//		xxxxGetInstancesUsing                                   (https://rdf.bg/ifcdoc/CP64/xxxxGetInstancesUsing.html)
+//		xxxxGetInstancesUsing                                   (https://rdf.bg/ifcdoc/index.html?topic=xxxxGetInstancesUsing&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				SdaiAggr				returns								OUT
@@ -7370,12 +7935,12 @@ SdaiAggr		DECL STDC	xxxxGetAllInstances(
 //
 //	note: this is independent from if there are inverse relations defining such an aggregation or parts of it.
 //
-SdaiAggr		DECL STDC	xxxxGetInstancesUsing(
-									SdaiInstance			instance
-								);
+SdaiAggr					DECL STDC	xxxxGetInstancesUsing(
+												SdaiInstance			instance
+											);
 
 //
-//		xxxxDeleteFromAggregation                               (https://rdf.bg/ifcdoc/CP64/xxxxDeleteFromAggregation.html)
+//		xxxxDeleteFromAggregation                               (https://rdf.bg/ifcdoc/index.html?topic=xxxxDeleteFromAggregation&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAggr			aggregate							IN
 //				int_t					elementIndex						IN
@@ -7384,14 +7949,14 @@ SdaiAggr		DECL STDC	xxxxGetInstancesUsing(
 //
 //	...
 //
-int_t			DECL STDC	xxxxDeleteFromAggregation(
-									SdaiInstance			instance,
-									const SdaiAggr			aggregate,
-									int_t					elementIndex
-								);
+int_t						DECL STDC	xxxxDeleteFromAggregation(
+												SdaiInstance			instance,
+												const SdaiAggr			aggregate,
+												int_t					elementIndex
+											);
 
 //
-//		xxxxGetAttrDefinitionByValue                            (https://rdf.bg/ifcdoc/CP64/xxxxGetAttrDefinitionByValue.html)
+//		xxxxGetAttrDefinitionByValue                            (https://rdf.bg/ifcdoc/index.html?topic=xxxxGetAttrDefinitionByValue&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const void				* value								IN
 //
@@ -7399,66 +7964,13 @@ int_t			DECL STDC	xxxxDeleteFromAggregation(
 //
 //	...
 //
-SdaiAttr		DECL STDC	xxxxGetAttrDefinitionByValue(
-									SdaiInstance			instance,
-									const void				* value
-								);
+SdaiAttr					DECL STDC	xxxxGetAttrDefinitionByValue(
+												SdaiInstance			instance,
+												const void				* value
+											);
 
 //
-//		xxxxGetAttrNameByIndex                                  (https://rdf.bg/ifcdoc/CP64/xxxxGetAttrNameByIndex.html)
-//				SdaiInstance			instance							IN
-//				SdaiInteger				index								IN
-//				SdaiString				* name								IN / OUT
-//
-//				SdaiString				returns								OUT
-//
-//	...
-//
-SdaiString		DECL STDC	xxxxGetAttrNameByIndex(
-									SdaiInstance			instance,
-									SdaiInteger				index,
-									SdaiString				* name
-								);
-
-#ifdef __cplusplus
-	}
-//{{ Begin C++ polymorphic versions
-
-//
-//
-static	inline	SdaiString	xxxxGetAttrNameByIndex(
-									SdaiInstance			instance,
-									SdaiInteger				index,
-									char					** name
-								)
-{
-	return	xxxxGetAttrNameByIndex(
-					instance,
-					index,
-					(SdaiString*) name
-				);
-}
-
-//
-//
-static	inline	SdaiString	xxxxGetAttrNameByIndex(
-									SdaiInstance			instance,
-									SdaiInteger				index
-								)
-{
-	return	xxxxGetAttrNameByIndex(
-					instance,
-					index,
-					(SdaiString*) nullptr				//	name
-				);
-}
-
-//}} End C++ polymorphic versions
-	extern "C" {
-#endif
-
-//
-//		iterateOverInstances                                    (https://rdf.bg/ifcdoc/CP64/iterateOverInstances.html)
+//		iterateOverInstances                                    (https://rdf.bg/ifcdoc/index.html?topic=iterateOverInstances&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //				SdaiEntity				* entity							IN / OUT
@@ -7469,12 +7981,12 @@ static	inline	SdaiString	xxxxGetAttrNameByIndex(
 //	This function iterates over all available instances loaded in memory, it is the fastest way to find all instances.
 //	Argument entity and entityName are both optional and if non-zero are filled with respectively the entity handle and entity name as char array.
 //
-SdaiInstance	DECL STDC	iterateOverInstances(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									SdaiEntity				* entity,
-									SdaiString				* entityName
-								);
+SdaiInstance				DECL STDC	iterateOverInstances(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												SdaiEntity				* entity,
+												SdaiString				* entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -7502,22 +8014,7 @@ static	inline	SdaiInstance	iterateOverInstances(
 #endif
 
 //
-//		iterateOverProperties                                   (https://rdf.bg/ifcdoc/CP64/iterateOverProperties.html)
-//				SdaiEntity				entity								IN
-//				SdaiInteger				index								IN
-//
-//				int_t					returns								OUT
-//
-//	This function iterated over all available attributes of a specific given entity.
-//	This call is typically used in combination with iterateOverInstances(..).
-//
-int_t			DECL STDC	iterateOverProperties(
-									SdaiEntity				entity,
-									SdaiInteger				index
-								);
-
-//
-//		sdaiGetAggrByIterator                                   (https://rdf.bg/ifcdoc/CP64/sdaiGetAggrByIterator.html)
+//		sdaiGetAggrByIterator                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetAggrByIterator&lang=CP64)
 //				SdaiIterator			iterator							IN
 //				SdaiPrimitiveType		valueType							IN
 //				void					* value								IN / OUT
@@ -7532,10 +8029,15 @@ int_t			DECL STDC	iterateOverProperties(
 //		  requested valueType is matching with the value argument, a mismatch will lead to unpredictable results.
 //
 //	The Table 2 shows what valueType can be fulfilled depending on actual model data.
-//	If a get-function cannot get a value it will return 0, it may happen when model item is unset ($) or incompatible with requested valueType.
-//	To separate these cases you can use engiGetInstanceAttrType(BN), sdaiGetADBType and engiGetAggrType.
 //	On success get-function will return non-zero. More precisely, according to ISO 10303-24-2001 on success they return content of
 //	value argument (*value) for sdaiADB, sdaiAGGR, or sdaiINSTANCE or value argument itself for other types (it has no useful meaning for C#).
+//	All get-functions return NULL and set value to 0 if model data are incompatible with requested valueType.
+//	Furthermore:
+//	- for unset ($) data all get-functions return NULL and set value to 0, except when valueType = sdaiEXPRESSSTRING
+//	- for derived (*), depending on engiEnableDerivedAttributes, and except valueType = sdaiEXPRESSSTRING:
+//	   -- either calculate and follow these rues for calculated value
+//	   -- or handles it as unset ($)
+//	- if valueType = sdaiEXPRESSSTRING and data is unset ($) or derived (*), get-function will return NULL but set value to "$" or "*" respectively for any engiEnableDerivedAttributes state
 //
 //
 //	Table 1 – Required value buffer depending on valueType (on the example of sdaiGetAggrByIterator but valid for all get-functions)
@@ -7543,75 +8045,78 @@ int_t			DECL STDC	iterateOverProperties(
 //	valueType				C/C++															C#
 //
 //	sdaiINTEGER				int_t val;														int_t val;
-//							sdaiGetAggrByIterator (iterator, sdaiINTEGER, &val);			ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiINTEGER, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiINTEGER, &val);			IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiINTEGER, out val);
 //
 //	sdaiREAL or sdaiNUMBER	double val;														double val;
-//							sdaiGetAggrByIterator (iterator, sdaiREAL, &val);				ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiREAL, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiREAL, &val);				IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiREAL, out val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val;												bool val;
-//							sdaiGetAggrByIterator (iterator, sdaiBOOLEAN, &val);			ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiBOOLEAN, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiBOOLEAN, &val);			IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiBOOLEAN, out val);
 //
 //	sdaiLOGICAL				const TCHAR* val;												string val;
-//							sdaiGetAggrByIterator (iterator, sdaiLOGICAL, &val);			ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiLOGICAL, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiLOGICAL, &val);			IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiLOGICAL, out val);
 //
 //	sdaiENUM				const TCHAR* val;												string val;
-//							sdaiGetAggrByIterator (iterator, sdaiENUM, &val);				ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiENUM, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiENUM, &val);				IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiENUM, out val);
 //
 //	sdaiBINARY				const TCHAR* val;												string val;
-//							sdaiGetAggrByIterator (iterator, sdaiBINARY, &val);				ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiBINARY, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiBINARY, &val);				IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiBINARY, out val);
 //
 //	sdaiSTRING				const char* val;												string val;
-//							sdaiGetAggrByIterator (iterator, sdaiSTRING, &val);				ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiSTRING, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiSTRING, &val);				IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiSTRING, out val);
 //
 //	sdaiUNICODE				const wchar_t* val;												string val;
-//							sdaiGetAggrByIterator (iterator, sdaiUNICODE, &val);			ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiUNICODE, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiUNICODE, &val);			IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiUNICODE, out val);
 //
 //	sdaiEXPRESSSTRING		const char* val;												string val;
-//							sdaiGetAggrByIterator (iterator, sdaiEXPRESSSTRING, &val);		ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiEXPRESSSTRING, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiEXPRESSSTRING, &val);		IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiEXPRESSSTRING, out val);
 //
 //	sdaiINSTANCE			SdaiInstance val;												int_t val;
-//							sdaiGetAggrByIterator (iterator, sdaiINSTANCE, &val);			ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiINSTANCE, out val);
+//							sdaiGetAggrByIterator (iterator, sdaiINSTANCE, &val);			IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiINSTANCE, out val);
 //
 //	sdaiAGGR				SdaiAggr aggr;													int_t aggr;
-//							sdaiGetAggrByIterator (iterator, sdaiAGGR, &aggr);				ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiAGGR, out aggr);
+//							sdaiGetAggrByIterator (iterator, sdaiAGGR, &aggr);				IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiAGGR, out aggr);
 //
-//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();								int_t adb = 0;	//	it is important to initialize
-//							sdaiGetAggrByIterator (iterator, sdaiADB, adb);					ifcengine.sdaiGetAggrByIterator (iterator, ifcengine.sdaiADB, out adb);		
-//							sdaiDeleteADB (adb);
+//	sdaiADB					SdaiADB adb = sdaiCreateEmptyADB();								int_t adb = IFCEngine.sdaiCreateEmptyADB();
+//							sdaiGetAggrByIterator (iterator, sdaiADB, adb);					IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiADB, adb);
+//							...																...
+//							sdaiDeleteADB (adb);	//	optional							IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
-//							SdaiADB adb = nullptr;	//	it is important to initialize
-//							sdaiGetAggrByIterator (iterator, sdaiADB, &adb);
+//							SdaiADB adb = nullptr;											int_t adb = 0;	//	it is important to initialize
+//							sdaiGetAggrByIterator (iterator, sdaiADB, &adb);				IFCEngine.sdaiGetAggrByIterator (iterator, IFCEngine.sdaiADB, out adb);
+//							...																...
+//							sdaiDeleteADB (adb);	//	optional							IFCEngine.sdaiDeleteADB (adb);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
 //
 //	valueType		Works for following values in the model
-//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list		 $ (empty)
-//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .			 .
-//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .			 .
-//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .			 .
-//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .			 .
-//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .			 .
-//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .			 .
-//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .			 .
-//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
-//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
-//	Note: sdaiGetAttr, stdaiGetAttrBN, engiGetElement will success with any model data, except non-set($)
-//		  (Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
+//				 	  integer	   real		.T. or .F.	   .U.		other enum	  binary	  string	 instance	   list
+//	sdaiINTEGER			Yes			Yes *		 .			 .			 .			 .			 .			 .			 .
+//	sdaiREAL			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiNUMBER			Yes			Yes			 .			 .			 .			 .			 .			 .			 .
+//	sdaiBOOLEAN			 .			 .			Yes			 .			 .			 .			 .			 .			 .
+//	sdaiLOGICAL			 .			 .			Yes			Yes			 .			 .			 .			 .			 .
+//	sdaiENUM			 .			 .			Yes			Yes			Yes			 .			 .			 .			 .
+//	sdaiBINARY			 .			 .			 .			 .			 .			Yes			 .			 .			 .
+//	sdaiSTRING			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiUNICODE			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiEXPRESSSTRING	Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .			 .
+//	sdaiINSTANCE		 .			 .			 .			 .			 .			 .			 .			Yes			 .
+//	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes
+//	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes
 //
-void			DECL * STDC	sdaiGetAggrByIterator(
-									SdaiIterator			iterator,
-									SdaiPrimitiveType		valueType,
-									void					* value
-								);
+//	(Non-standard extensions) sdaiGetADBValue: sdaiADB is allowed and will success when sdaiGetADBTypePath is not NULL, returning ABD value has type path element removed.
+//
+void						DECL * STDC	sdaiGetAggrByIterator(
+												SdaiIterator			iterator,
+												SdaiPrimitiveType		valueType,
+												void					* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -7649,7 +8154,7 @@ static	inline	SdaiInstance	sdaiGetAggrByIterator(
 #endif
 
 //
-//		sdaiPutAggrByIterator                                   (https://rdf.bg/ifcdoc/CP64/sdaiPutAggrByIterator.html)
+//		sdaiPutAggrByIterator                                   (https://rdf.bg/ifcdoc/index.html?topic=sdaiPutAggrByIterator&lang=CP64)
 //				SdaiIterator			iterator							IN
 //				SdaiPrimitiveType		valueType							IN
 //				const void				* value								IN
@@ -7667,48 +8172,49 @@ static	inline	SdaiInstance	sdaiGetAggrByIterator(
 //	valueType				C/C++														C#
 //
 //	sdaiINTEGER				int_t val = 123;											int_t val = 123;
-//							sdaiPutAggrByIterator (iterator, sdaiINTEGER, &val);		ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiINTEGER, ref val);
+//							sdaiPutAggrByIterator (iterator, sdaiINTEGER, &val);		IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiINTEGER, ref val);
 //
 //	sdaiREAL or sdaiNUMBER	double val = 123.456;										double val = 123.456;
-//							sdaiPutAggrByIterator (iterator, sdaiREAL, &val);			ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiREAL, ref val);
+//							sdaiPutAggrByIterator (iterator, sdaiREAL, &val);			IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiREAL, ref val);
 //
 //	sdaiBOOLEAN				SdaiBoolean val = sdaiTRUE;									bool val = true;
-//							sdaiPutAggrByIterator (iterator, sdaiBOOLEAN, &val);		ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiBOOLEAN, ref val);
+//							sdaiPutAggrByIterator (iterator, sdaiBOOLEAN, &val);		IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiBOOLEAN, ref val);
 //
 //	sdaiLOGICAL				const TCHAR* val = "U";										string val = "U";
-//							sdaiPutAggrByIterator (iterator, sdaiLOGICAL, val);			ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiLOGICAL, val);
+//							sdaiPutAggrByIterator (iterator, sdaiLOGICAL, val);			IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiLOGICAL, val);
 //
 //	sdaiENUM				const TCHAR* val = "NOTDEFINED";							string val = "NOTDEFINED";
-//							sdaiPutAggrByIterator (iterator, sdaiENUM, val);			ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiENUM, val);
+//							sdaiPutAggrByIterator (iterator, sdaiENUM, val);			IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiENUM, val);
 //
 //	sdaiBINARY				const TCHAR* val = "0123456ABC";							string val = "0123456ABC";
-//							sdaiPutAggrByIterator (iterator, sdaiBINARY, val);			ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiBINARY, val);
+//							sdaiPutAggrByIterator (iterator, sdaiBINARY, val);			IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiBINARY, val);
 //
 //	sdaiSTRING				const char* val = "My Simple String";						string val = "My Simple String";
-//							sdaiPutAggrByIterator (iterator, sdaiSTRING, val);			ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiSTRING, val);
+//							sdaiPutAggrByIterator (iterator, sdaiSTRING, val);			IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiSTRING, val);
 //
 //	sdaiUNICODE				const wchar_t* val = L"Any Unicode String";					string val = "Any Unicode String";
-//							sdaiPutAggrByIterator (iterator, sdaiUNICODE, val);			ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiUNICODE, val);
+//							sdaiPutAggrByIterator (iterator, sdaiUNICODE, val);			IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiUNICODE, val);
 //
 //	sdaiEXPRESSSTRING		const char* val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";	string val = "EXPRESS format, i.e. \\X2\\00FC\\X0\\";
-//							sdaiPutAggrByIterator (iterator, sdaiEXPRESSSTRING, val);	ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiEXPRESSSTRING, val);
+//							sdaiPutAggrByIterator (iterator, sdaiEXPRESSSTRING, val);	IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiEXPRESSSTRING, val);
 //
-//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = ifcengine.sdaiCreateInstanceBN (model, "IFCSITE");
-//							sdaiPutAggrByIterator (iterator, sdaiINSTANCE, val);		ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiINSTANCE, val);
+//	sdaiINSTANCE			SdaiInstance val = sdaiCreateInstanceBN (model, "IFCSITE");	int_t val = IFCEngine.sdaiCreateInstanceBN (model, "IFCSITE");
+//							sdaiPutAggrByIterator (iterator, sdaiINSTANCE, val);		IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiINSTANCE, val);
 //
 //	sdaiAGGR				SdaiAggr val = sdaiCreateAggr (inst, 0);					int_t val = sdaiCreateAggr (inst, 0);
-//							sdaiPutAttr (val, sdaiINSTANCE, inst);						ifcengine.sdaiPutAttr (val, ifcengine.sdaiINSTANCE, inst);
-//							sdaiPutAggrByIterator (iterator, sdaiAGGR, val);			ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiAGGR, val);
+//							sdaiPutAttr (val, sdaiINSTANCE, inst);						IFCEngine.sdaiPutAttr (val, IFCEngine.sdaiINSTANCE, inst);
+//							sdaiPutAggrByIterator (iterator, sdaiAGGR, val);			IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiAGGR, val);
 //
 //	sdaiADB					int_t integerValue = 123;									int_t integerValue = 123;	
-//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = ifcengine.sdaiCreateADB (ifcengine.sdaiINTEGER, ref integerValue);
-//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					ifcengine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
-//							sdaiPutAggrByIterator (iterator, sdaiADB, val);				ifcengine.sdaiPutAggrByIterator (iterator, ifcengine.sdaiADB, val);	
-//							sdaiDeleteADB (val);										ifcengine.sdaiDeleteADB (val);
+//							SdaiADB val = sdaiCreateADB (sdaiINTEGER, &integerValue);	int_t val = IFCEngine.sdaiCreateADB (IFCEngine.sdaiINTEGER, ref integerValue);
+//							sdaiPutADBTypePath (val, 1, "IFCINTEGER");					IFCEngine.sdaiPutADBTypePath (val, 1, "IFCINTEGER");
+//							sdaiPutAggrByIterator (iterator, sdaiADB, val);				IFCEngine.sdaiPutAggrByIterator (iterator, IFCEngine.sdaiADB, val);	
+//							...															...
+//							sdaiDeleteADB (val);	//	optional						IFCEngine.sdaiDeleteADB (val);	//	optional
 //
 //	TCHAR is “char” or “wchar_t” depending on setStringUnicode.
 //	(Non-standard behavior) sdaiLOGICAL behaves differently from ISO 10303-24-2001: it expects char* while standard declares int_t.
-//	(Non-standard extension) sdiADB in C++ has an option to work without sdaiCreateEmptyADB and sdaiDeleteADB as shown in the table.
+//	(Non-standard extension) sdiADB has an option to work without sdaiDeleteADB as shown in the table (all open ADB's will be deleted on model close).
 //
 //
 //	Table 2 - valueType can be requested depending on actual model data.
@@ -7729,11 +8235,11 @@ static	inline	SdaiInstance	sdaiGetAggrByIterator(
 //	sdaiAGGR			 .			 .			 .			 .			 .			 .			 .			 .			Yes			 .
 //	sdaiADB				Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			Yes			 .
 //
-void			DECL STDC	sdaiPutAggrByIterator(
-									SdaiIterator			iterator,
-									SdaiPrimitiveType		valueType,
-									const void				* value
-								);
+void						DECL STDC	sdaiPutAggrByIterator(
+												SdaiIterator			iterator,
+												SdaiPrimitiveType		valueType,
+												const void				* value
+											);
 
 #ifdef __cplusplus
 	}
@@ -7774,7 +8280,7 @@ static	inline	void	sdaiPutAggrByIterator(
 #endif
 
 //
-//		internalSetLink                                         (https://rdf.bg/ifcdoc/CP64/internalSetLink.html)
+//		internalSetLink                                         (https://rdf.bg/ifcdoc/index.html?topic=internalSetLink&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //				int_t					linked_id							IN
@@ -7783,11 +8289,11 @@ static	inline	void	sdaiPutAggrByIterator(
 //
 //	...
 //
-void			DECL STDC	internalSetLink(
-									SdaiInstance			instance,
-									SdaiString				attributeName,
-									int_t					linked_id
-								);
+void						DECL STDC	internalSetLink(
+												SdaiInstance			instance,
+												SdaiString				attributeName,
+												int_t					linked_id
+											);
 
 #ifdef __cplusplus
 	}
@@ -7813,7 +8319,7 @@ static	inline	void	internalSetLink(
 #endif
 
 //
-//		internalAddAggrLink                                     (https://rdf.bg/ifcdoc/CP64/internalAddAggrLink.html)
+//		internalAddAggrLink                                     (https://rdf.bg/ifcdoc/index.html?topic=internalAddAggrLink&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				int_t					linked_id							IN
 //
@@ -7821,13 +8327,13 @@ static	inline	void	internalSetLink(
 //
 //	...
 //
-void			DECL STDC	internalAddAggrLink(
-									const SdaiAggr			aggregate,
-									int_t					linked_id
-								);
+void						DECL STDC	internalAddAggrLink(
+												const SdaiAggr			aggregate,
+												int_t					linked_id
+											);
 
 //
-//		engiGetNotReferedAggr                                   (https://rdf.bg/ifcdoc/CP64/engiGetNotReferedAggr.html)
+//		engiGetNotReferedAggr                                   (https://rdf.bg/ifcdoc/index.html?topic=engiGetNotReferedAggr&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					* value								IN / OUT
 //
@@ -7835,13 +8341,13 @@ void			DECL STDC	internalAddAggrLink(
 //
 //	...
 //
-void			DECL STDC	engiGetNotReferedAggr(
-									SdaiModel				model,
-									int_t					* value
-								);
+void						DECL STDC	engiGetNotReferedAggr(
+												SdaiModel				model,
+												int_t					* value
+											);
 
 //
-//		engiGetAttributeAggr                                    (https://rdf.bg/ifcdoc/CP64/engiGetAttributeAggr.html)
+//		engiGetAttributeAggr                                    (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttributeAggr&lang=CP64)
 //				SdaiInstance			instance							IN
 //				int_t					* value								IN / OUT
 //
@@ -7849,46 +8355,99 @@ void			DECL STDC	engiGetNotReferedAggr(
 //
 //	...
 //
-void			DECL STDC	engiGetAttributeAggr(
-									SdaiInstance			instance,
-									int_t					* value
-								);
+void						DECL STDC	engiGetAttributeAggr(
+												SdaiInstance			instance,
+												int_t					* value
+											);
 
 //
-//		engiGetAggrUnknownElement                               (https://rdf.bg/ifcdoc/CP64/engiGetAggrUnknownElement.html)
-//				const SdaiAggr			aggregate							IN
-//				int_t					elementIndex						IN
-//				SdaiPrimitiveType		* valueType							IN / OUT
-//				void					* value								IN / OUT
-//
-//				void					returns
-//
-//	...
-//
-void			DECL STDC	engiGetAggrUnknownElement(
-									const SdaiAggr			aggregate,
-									int_t					elementIndex,
-									SdaiPrimitiveType		* valueType,
-									void					* value
-								);
-
-//
-//		sdaiErrorQuery                                          (https://rdf.bg/ifcdoc/CP64/sdaiErrorQuery.html)
+//		sdaiErrorQuery                                          (https://rdf.bg/ifcdoc/index.html?topic=sdaiErrorQuery&lang=CP64)
 //				int_t					returns								OUT
 //
 //	...
 //
-int_t			DECL STDC	sdaiErrorQuery(
-								);
+int_t						DECL STDC	sdaiErrorQuery(
+											);
 
 //
 //  Geometry Kernel related API Calls
 //
 
 //
-//		owlGetModel                                             (https://rdf.bg/ifcdoc/CP64/owlGetModel.html)
+//		InitializeMultiThreading                                (https://rdf.bg/ifcdoc/index.html?topic=InitializeMultiThreading&lang=CP64)
 //				SdaiModel				model								IN
-//				int64_t					* owlModel							IN / OUT
+//				int_t					threadCount							IN
+//
+//				int_t					returns								OUT
+//
+//	...
+//
+int_t						DECL STDC	InitializeMultiThreading(
+												SdaiModel				model,
+												int_t					threadCount
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	int_t	InitializeMultiThreading(
+							)
+{
+	return	InitializeMultiThreading(
+					0,									//	model
+					0									//	threadCount
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		CreateOwlModelMultiThreadingWrapper                     (https://rdf.bg/ifcdoc/index.html?topic=CreateOwlModelMultiThreadingWrapper&lang=CP64)
+//				SdaiModel				model								IN
+//				OwlModel				owlModel							IN
+//				int_t					threadIndex							IN
+//
+//				MultiThreadOwlModelWrapper	returns								OUT
+//
+//	...
+//
+MultiThreadOwlModelWrapper	DECL STDC	CreateOwlModelMultiThreadingWrapper(
+												SdaiModel				model,
+												OwlModel				owlModel,
+												int_t					threadIndex
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	MultiThreadOwlModelWrapper	CreateOwlModelMultiThreadingWrapper(
+													OwlModel				owlModel,
+													int_t					threadIndex
+												)
+{
+	return	CreateOwlModelMultiThreadingWrapper(
+					0,									//	model
+					owlModel,
+					threadIndex
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		owlGetModel                                             (https://rdf.bg/ifcdoc/index.html?topic=owlGetModel&lang=CP64)
+//				SdaiModel				model								IN
+//				OwlModel				* owlModel							IN / OUT
 //
 //				void					returns
 //
@@ -7898,16 +8457,57 @@ int_t			DECL STDC	sdaiErrorQuery(
 //		  within the Geometry Kernel. All Geometry Kernel calls can be called with the STEP model handle also,
 //		  however most correct would be to get and use the Geometry Kernel handle.
 //
-void			DECL STDC	owlGetModel(
-									SdaiModel				model,
-									int64_t					* owlModel
-								);
+void						DECL STDC	owlGetModel(
+												SdaiModel				model,
+												OwlModel				* owlModel
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
 
 //
-//		owlGetInstance                                          (https://rdf.bg/ifcdoc/CP64/owlGetInstance.html)
+//
+static	inline	OwlModel	owlGetModel(
+									SdaiModel				model
+								)
+{
+	OwlModel	owlModel = 0;
+
+	owlGetModel(
+			model,
+			&owlModel
+		);
+
+	return owlModel;
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		owlConnectModel                                         (https://rdf.bg/ifcdoc/index.html?topic=owlConnectModel&lang=CP64)
+//				SdaiModel				model								IN
+//				OwlModel				owlModel							IN
+//
+//				bool					returns								OUT
+//
+//	By default a model for the Geometry Modelling Kernel will be created once required on-the-fly.
+//
+//	This call allows a user to use an existing model that will be connected. This connected model
+//	will not be destroyed at closing of the STEP model, i.e. within sdaiCloseModel().
+//
+bool						DECL STDC	owlConnectModel(
+												SdaiModel				model,
+												OwlModel				owlModel
+											);
+
+//
+//		owlGetInstance                                          (https://rdf.bg/ifcdoc/index.html?topic=owlGetInstance&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
-//				int64_t					* owlInstance						IN / OUT
+//				OwlInstance				* owlInstance						IN / OUT
 //
 //				void					returns
 //
@@ -7917,33 +8517,33 @@ void			DECL STDC	owlGetModel(
 //		  within the Geometry Kernel. All Geometry Kernel calls can be called with the STEP instance handle also,
 //		  however most correct would be to get and use the Geometry Kernel handle.
 //
-void			DECL STDC	owlGetInstance(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									int64_t					* owlInstance
-								);
+void						DECL STDC	owlGetInstance(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												OwlInstance				* owlInstance
+											);
 
 //
-//		owlMaterialInstance                                     (https://rdf.bg/ifcdoc/CP64/owlMaterialInstance.html)
+//		owlMaterialInstance                                     (https://rdf.bg/ifcdoc/index.html?topic=owlMaterialInstance&lang=CP64)
 //				SdaiInstance			instanceBase						IN
 //				SdaiInstance			instanceContext						IN
-//				int64_t					* owlInstance						IN / OUT
+//				OwlInstance				* owlInstance						IN / OUT
 //
 //				void					returns
 //
-//	...
+//	deprecated, if you use this call, please contact us
 //
-void			DECL STDC	owlMaterialInstance(
-									SdaiInstance			instanceBase,
-									SdaiInstance			instanceContext,
-									int64_t					* owlInstance
-								);
+void						DECL STDC	owlMaterialInstance(
+												SdaiInstance			instanceBase,
+												SdaiInstance			instanceContext,
+												OwlInstance				* owlInstance
+											);
 
 //
-//		owlBuildInstance                                        (https://rdf.bg/ifcdoc/CP64/owlBuildInstance.html)
+//		owlBuildInstance                                        (https://rdf.bg/ifcdoc/index.html?topic=owlBuildInstance&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
-//				int64_t					* owlInstance						IN / OUT
+//				OwlInstance				* owlInstance						IN / OUT
 //
 //				void					returns
 //
@@ -7954,17 +8554,56 @@ void			DECL STDC	owlMaterialInstance(
 //		  within the Geometry Kernel. All Geometry Kernel calls can be called with the STEP instance handle also,
 //		  however most correct would be to get and use the Geometry Kernel handle.
 //
-void			DECL STDC	owlBuildInstance(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									int64_t					* owlInstance
-								);
+void						DECL STDC	owlBuildInstance(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												OwlInstance				* owlInstance
+											);
 
 //
-//		owlBuildInstanceInContext                               (https://rdf.bg/ifcdoc/CP64/owlBuildInstanceInContext.html)
+//		owlBuildInstanceMT                                      (https://rdf.bg/ifcdoc/index.html?topic=owlBuildInstanceMT&lang=CP64)
+//				SdaiInstance			instance							IN
+//				SdaiModel				model								IN
+//
+//				OwlInstance				returns								OUT
+//
+//	Returns a handle to the instance representing the head of design tree within the Geometry Kernel.
+//	If no design tree is created yet it will be created on-the-fly.
+//
+//	Note: the STEP Engine uses one or more models within the Geometry Kernel to generate design trees
+//		  within the Geometry Kernel. All Geometry Kernel calls can be called with the STEP instance handle also,
+//		  however most correct would be to get and use the Geometry Kernel handle.
+//
+OwlInstance					DECL STDC	owlBuildInstanceMT(
+												SdaiInstance			instance,
+												SdaiModel				model
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	OwlInstance	owlBuildInstanceMT(
+									SdaiInstance			instance
+								)
+{
+	return	owlBuildInstanceMT(
+					instance,
+					0									//	model
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		owlBuildInstanceInContext                               (https://rdf.bg/ifcdoc/index.html?topic=owlBuildInstanceInContext&lang=CP64)
 //				SdaiInstance			instanceBase						IN
 //				SdaiInstance			instanceContext						IN
-//				int64_t					* owlInstance						IN / OUT
+//				OwlInstance				* owlInstance						IN / OUT
 //
 //				void					returns
 //
@@ -7975,64 +8614,107 @@ void			DECL STDC	owlBuildInstance(
 //		  within the Geometry Kernel. All Geometry Kernel calls can be called with the STEP instance handle also,
 //		  however most correct would be to get and use the Geometry Kernel handle.
 //
-void			DECL STDC	owlBuildInstanceInContext(
-									SdaiInstance			instanceBase,
-									SdaiInstance			instanceContext,
-									int64_t					* owlInstance
-								);
+void						DECL STDC	owlBuildInstanceInContext(
+												SdaiInstance			instanceBase,
+												SdaiInstance			instanceContext,
+												OwlInstance				* owlInstance
+											);
 
 //
-//		engiInstanceUsesSegmentation                            (https://rdf.bg/ifcdoc/CP64/engiInstanceUsesSegmentation.html)
+//		owlBuildInstanceInContextMT                             (https://rdf.bg/ifcdoc/index.html?topic=owlBuildInstanceInContextMT&lang=CP64)
+//				SdaiInstance			instanceBase						IN
+//				SdaiInstance			instanceContext						IN
+//				SdaiModel				model								IN
+//
+//				OwlInstance				returns								OUT
+//
+//	Returns a handle to the instance representing the head of design tree within the Geometry Kernel.
+//	If no design tree is created yet it will be created on-the-fly.
+//
+//	Note: the STEP Engine uses one or more models within the Geometry Kernel to generate design trees
+//		  within the Geometry Kernel. All Geometry Kernel calls can be called with the STEP instance handle also,
+//		  however most correct would be to get and use the Geometry Kernel handle.
+//
+OwlInstance					DECL STDC	owlBuildInstanceInContextMT(
+												SdaiInstance			instanceBase,
+												SdaiInstance			instanceContext,
+												SdaiModel				model
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	OwlInstance	owlBuildInstanceInContextMT(
+									SdaiInstance			instanceBase,
+									SdaiInstance			instanceContext
+								)
+{
+	return	owlBuildInstanceInContextMT(
+					instanceBase,
+					instanceContext,
+					0									//	model
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		engiInstanceUsesSegmentation                            (https://rdf.bg/ifcdoc/index.html?topic=engiInstanceUsesSegmentation&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				bool					returns								OUT
 //
 //	...
 //
-bool			DECL STDC	engiInstanceUsesSegmentation(
-									SdaiInstance			instance
-								);
+bool						DECL STDC	engiInstanceUsesSegmentation(
+												SdaiInstance			instance
+											);
 
 //
-//		owlBuildInstances                                       (https://rdf.bg/ifcdoc/CP64/owlBuildInstances.html)
+//		owlBuildInstances                                       (https://rdf.bg/ifcdoc/index.html?topic=owlBuildInstances&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
-//				int64_t					* owlInstanceComplete				IN / OUT
-//				int64_t					* owlInstanceSolids					IN / OUT
-//				int64_t					* owlInstanceVoids					IN / OUT
+//				OwlInstance				* owlInstanceComplete				IN / OUT
+//				OwlInstance				* owlInstanceSolids					IN / OUT
+//				OwlInstance				* owlInstanceVoids					IN / OUT
 //
 //				void					returns
 //
-//	...
+//	deprecated, if you use this call, please contact us
 //
-void			DECL STDC	owlBuildInstances(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									int64_t					* owlInstanceComplete,
-									int64_t					* owlInstanceSolids,
-									int64_t					* owlInstanceVoids
-								);
+void						DECL STDC	owlBuildInstances(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												OwlInstance				* owlInstanceComplete,
+												OwlInstance				* owlInstanceSolids,
+												OwlInstance				* owlInstanceVoids
+											);
 
 //
-//		owlGetMappedItem                                        (https://rdf.bg/ifcdoc/CP64/owlGetMappedItem.html)
+//		owlGetMappedItem                                        (https://rdf.bg/ifcdoc/index.html?topic=owlGetMappedItem&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
-//				int64_t					* owlInstance						IN / OUT
+//				OwlInstance				* owlInstance						IN / OUT
 //				double					* transformationMatrix				IN / OUT
 //
 //				void					returns
 //
 //	...
 //
-void			DECL STDC	owlGetMappedItem(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									int64_t					* owlInstance,
-									double					* transformationMatrix
-								);
+void						DECL STDC	owlGetMappedItem(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												OwlInstance				* owlInstance,
+												double					* transformationMatrix
+											);
 
 //
-//		getInstanceDerivedPropertiesInModelling                 (https://rdf.bg/ifcdoc/CP64/getInstanceDerivedPropertiesInModelling.html)
+//		getInstanceDerivedPropertiesInModelling                 (https://rdf.bg/ifcdoc/index.html?topic=getInstanceDerivedPropertiesInModelling&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //				double					* height							IN / OUT
@@ -8043,16 +8725,16 @@ void			DECL STDC	owlGetMappedItem(
 //
 //	...
 //
-int_t			DECL STDC	getInstanceDerivedPropertiesInModelling(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									double					* height,
-									double					* width,
-									double					* thickness
-								);
+int_t						DECL STDC	getInstanceDerivedPropertiesInModelling(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												double					* height,
+												double					* width,
+												double					* thickness
+											);
 
 //
-//		getInstanceDerivedBoundingBox                           (https://rdf.bg/ifcdoc/CP64/getInstanceDerivedBoundingBox.html)
+//		getInstanceDerivedBoundingBox                           (https://rdf.bg/ifcdoc/index.html?topic=getInstanceDerivedBoundingBox&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //				double					* Ox								IN / OUT
@@ -8066,19 +8748,19 @@ int_t			DECL STDC	getInstanceDerivedPropertiesInModelling(
 //
 //	...
 //
-int_t			DECL STDC	getInstanceDerivedBoundingBox(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									double					* Ox,
-									double					* Oy,
-									double					* Oz,
-									double					* Vx,
-									double					* Vy,
-									double					* Vz
-								);
+int_t						DECL STDC	getInstanceDerivedBoundingBox(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												double					* Ox,
+												double					* Oy,
+												double					* Oz,
+												double					* Vx,
+												double					* Vy,
+												double					* Vz
+											);
 
 //
-//		getInstanceTransformationMatrix                         (https://rdf.bg/ifcdoc/CP64/getInstanceTransformationMatrix.html)
+//		getInstanceTransformationMatrix                         (https://rdf.bg/ifcdoc/index.html?topic=getInstanceTransformationMatrix&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //				double					* _11								IN / OUT
@@ -8102,29 +8784,29 @@ int_t			DECL STDC	getInstanceDerivedBoundingBox(
 //
 //	...
 //
-int_t			DECL STDC	getInstanceTransformationMatrix(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									double					* _11,
-									double					* _12,
-									double					* _13,
-									double					* _14,
-									double					* _21,
-									double					* _22,
-									double					* _23,
-									double					* _24,
-									double					* _31,
-									double					* _32,
-									double					* _33,
-									double					* _34,
-									double					* _41,
-									double					* _42,
-									double					* _43,
-									double					* _44
-								);
+int_t						DECL STDC	getInstanceTransformationMatrix(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												double					* _11,
+												double					* _12,
+												double					* _13,
+												double					* _14,
+												double					* _21,
+												double					* _22,
+												double					* _23,
+												double					* _24,
+												double					* _31,
+												double					* _32,
+												double					* _33,
+												double					* _34,
+												double					* _41,
+												double					* _42,
+												double					* _43,
+												double					* _44
+											);
 
 //
-//		getInstanceDerivedTransformationMatrix                  (https://rdf.bg/ifcdoc/CP64/getInstanceDerivedTransformationMatrix.html)
+//		getInstanceDerivedTransformationMatrix                  (https://rdf.bg/ifcdoc/index.html?topic=getInstanceDerivedTransformationMatrix&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //				double					* _11								IN / OUT
@@ -8148,29 +8830,29 @@ int_t			DECL STDC	getInstanceTransformationMatrix(
 //
 //	...
 //
-int_t			DECL STDC	getInstanceDerivedTransformationMatrix(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									double					* _11,
-									double					* _12,
-									double					* _13,
-									double					* _14,
-									double					* _21,
-									double					* _22,
-									double					* _23,
-									double					* _24,
-									double					* _31,
-									double					* _32,
-									double					* _33,
-									double					* _34,
-									double					* _41,
-									double					* _42,
-									double					* _43,
-									double					* _44
-								);
+int_t						DECL STDC	getInstanceDerivedTransformationMatrix(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												double					* _11,
+												double					* _12,
+												double					* _13,
+												double					* _14,
+												double					* _21,
+												double					* _22,
+												double					* _23,
+												double					* _24,
+												double					* _31,
+												double					* _32,
+												double					* _33,
+												double					* _34,
+												double					* _41,
+												double					* _42,
+												double					* _43,
+												double					* _44
+											);
 
 //
-//		internalGetBoundingBox                                  (https://rdf.bg/ifcdoc/CP64/internalGetBoundingBox.html)
+//		internalGetBoundingBox                                  (https://rdf.bg/ifcdoc/index.html?topic=internalGetBoundingBox&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //
@@ -8178,13 +8860,13 @@ int_t			DECL STDC	getInstanceDerivedTransformationMatrix(
 //
 //	...
 //
-void			DECL * STDC	internalGetBoundingBox(
-									SdaiModel				model,
-									SdaiInstance			instance
-								);
+void						DECL * STDC	internalGetBoundingBox(
+												SdaiModel				model,
+												SdaiInstance			instance
+											);
 
 //
-//		internalGetCenter                                       (https://rdf.bg/ifcdoc/CP64/internalGetCenter.html)
+//		internalGetCenter                                       (https://rdf.bg/ifcdoc/index.html?topic=internalGetCenter&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //
@@ -8192,13 +8874,13 @@ void			DECL * STDC	internalGetBoundingBox(
 //
 //	...
 //
-void			DECL * STDC	internalGetCenter(
-									SdaiModel				model,
-									SdaiInstance			instance
-								);
+void						DECL * STDC	internalGetCenter(
+												SdaiModel				model,
+												SdaiInstance			instance
+											);
 
 //
-//		getRootAxis2Placement                                   (https://rdf.bg/ifcdoc/CP64/getRootAxis2Placement.html)
+//		getRootAxis2Placement                                   (https://rdf.bg/ifcdoc/index.html?topic=getRootAxis2Placement&lang=CP64)
 //				SdaiModel				model								IN
 //				bool					exclusiveIfHasGeometry				IN
 //
@@ -8206,13 +8888,13 @@ void			DECL * STDC	internalGetCenter(
 //
 //	...
 //
-int_t			DECL STDC	getRootAxis2Placement(
-									SdaiModel				model,
-									bool					exclusiveIfHasGeometry
-								);
+int_t						DECL STDC	getRootAxis2Placement(
+												SdaiModel				model,
+												bool					exclusiveIfHasGeometry
+											);
 
 //
-//		getGlobalPlacement                                      (https://rdf.bg/ifcdoc/CP64/getGlobalPlacement.html)
+//		getGlobalPlacement                                      (https://rdf.bg/ifcdoc/index.html?topic=getGlobalPlacement&lang=CP64)
 //				SdaiModel				model								IN
 //				double					* origin							IN / OUT
 //
@@ -8222,13 +8904,13 @@ int_t			DECL STDC	getRootAxis2Placement(
 //	This is all done semantically, i.e. it can be seen as a derived call representing a small SDAI function adjust (in case of set) the
 //	origin of a model. 
 //
-SdaiInstance	DECL STDC	getGlobalPlacement(
-									SdaiModel				model,
-									double					* origin
-								);
+SdaiInstance				DECL STDC	getGlobalPlacement(
+												SdaiModel				model,
+												double					* origin
+											);
 
 //
-//		setGlobalPlacement                                      (https://rdf.bg/ifcdoc/CP64/setGlobalPlacement.html)
+//		setGlobalPlacement                                      (https://rdf.bg/ifcdoc/index.html?topic=setGlobalPlacement&lang=CP64)
 //				SdaiModel				model								IN
 //				const double			* origin							IN
 //				bool					includeRotation						IN
@@ -8238,26 +8920,26 @@ SdaiInstance	DECL STDC	getGlobalPlacement(
 //	The call setGlobalPlacement allows you to adjust the placement of a model.
 //	This is all done semantically, i.e. it can be seen as a derived call representing a small SDAI function adjust the origin of a model. 
 //
-SdaiInstance	DECL STDC	setGlobalPlacement(
-									SdaiModel				model,
-									const double			* origin,
-									bool					includeRotation
-								);
+SdaiInstance				DECL STDC	setGlobalPlacement(
+												SdaiModel				model,
+												const double			* origin,
+												bool					includeRotation
+											);
 
 //
-//		getTimeStamp                                            (https://rdf.bg/ifcdoc/CP64/getTimeStamp.html)
+//		getTimeStamp                                            (https://rdf.bg/ifcdoc/index.html?topic=getTimeStamp&lang=CP64)
 //				SdaiModel				model								IN
 //
 //				int_t					returns								OUT
 //
 //	...
 //
-int_t			DECL STDC	getTimeStamp(
-									SdaiModel				model
-								);
+int_t						DECL STDC	getTimeStamp(
+												SdaiModel				model
+											);
 
 //
-//		setInstanceReference                                    (https://rdf.bg/ifcdoc/CP64/setInstanceReference.html)
+//		setInstanceReference                                    (https://rdf.bg/ifcdoc/index.html?topic=setInstanceReference&lang=CP64)
 //				SdaiInstance			instance							IN
 //				int_t					value								IN
 //
@@ -8265,25 +8947,25 @@ int_t			DECL STDC	getTimeStamp(
 //
 //	...
 //
-int_t			DECL STDC	setInstanceReference(
-									SdaiInstance			instance,
-									int_t					value
-								);
+int_t						DECL STDC	setInstanceReference(
+												SdaiInstance			instance,
+												int_t					value
+											);
 
 //
-//		getInstanceReference                                    (https://rdf.bg/ifcdoc/CP64/getInstanceReference.html)
+//		getInstanceReference                                    (https://rdf.bg/ifcdoc/index.html?topic=getInstanceReference&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				int_t					returns								OUT
 //
 //	...
 //
-int_t			DECL STDC	getInstanceReference(
-									SdaiInstance			instance
-								);
+int_t						DECL STDC	getInstanceReference(
+												SdaiInstance			instance
+											);
 
 //
-//		inferenceInstance                                       (https://rdf.bg/ifcdoc/CP64/inferenceInstance.html)
+//		inferenceInstance                                       (https://rdf.bg/ifcdoc/index.html?topic=inferenceInstance&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				SdaiInstance			returns								OUT
@@ -8298,39 +8980,94 @@ int_t			DECL STDC	getInstanceReference(
 //		IfcLinearPlacement => in case CartesianPosition is empty the internally calculated matrix will be
 //							  represented as an IfcAxis2Placement
 //
-SdaiInstance	DECL STDC	inferenceInstance(
-									SdaiInstance			instance
-								);
+SdaiInstance				DECL STDC	inferenceInstance(
+												SdaiInstance			instance
+											);
 
 //
-//		sdaiValidateSchemaInstance                              (https://rdf.bg/ifcdoc/CP64/sdaiValidateSchemaInstance.html)
+//		sdaiValidateSchemaInstance                              (https://rdf.bg/ifcdoc/index.html?topic=sdaiValidateSchemaInstance&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				int_t					returns								OUT
 //
 //	...
 //
-int_t			DECL STDC	sdaiValidateSchemaInstance(
-									SdaiInstance			instance
-								);
+int_t						DECL STDC	sdaiValidateSchemaInstance(
+												SdaiInstance			instance
+											);
 
 //
 //  Deprecated API Calls (GENERIC)
 //
 
 //
-//		engiGetEntityAttributeIndex                             (https://rdf.bg/ifcdoc/CP64/engiGetEntityAttributeIndex.html)
+//		engiGetAggrUnknownElement                               (https://rdf.bg/ifcdoc/index.html?topic=engiGetAggrUnknownElement&lang=CP64)
+//				const SdaiAggr			aggregate							IN
+//				int_t					elementIndex						IN
+//				SdaiPrimitiveType		* valueType							IN / OUT
+//				void					* value								IN / OUT
+//
+//				void					* returns							OUT
+//
+//	This call is deprecated, please use engiGetAggrType, the index is irrelevant.
+//
+void						DECL * STDC	engiGetAggrUnknownElement(
+												const SdaiAggr			aggregate,
+												int_t					elementIndex,
+												SdaiPrimitiveType		* valueType,
+												void					* value
+											);
+
+//
+//		engiGetEntityAttributeByIndex                           (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityAttributeByIndex&lang=CP64)
+//				SdaiEntity				entity								IN
+//				SdaiAggrIndex			index								IN
+//				bool					countedWithParents					IN
+//				bool					countedWithInverse					IN
+//
+//				SdaiAttr				returns								OUT
+//
+//	Return attribute definition from attribute index.
+//
+//	This call is deprecated, use SdaiAttr or attribute name as primary data and engiGetEntityAttributePosition.
+//
+SdaiAttr					DECL STDC	engiGetEntityAttributeByIndex(
+												SdaiEntity				entity,
+												SdaiAggrIndex			index,
+												bool					countedWithParents,
+												bool					countedWithInverse
+											);
+
+//
+//		iterateOverProperties                                   (https://rdf.bg/ifcdoc/index.html?topic=iterateOverProperties&lang=CP64)
+//				SdaiEntity				entity								IN
+//				SdaiInteger				index								IN
+//
+//				int_t					returns								OUT
+//
+//	This function iterated over all available attributes of a specific given entity.
+//	This call is typically used in combination with iterateOverInstances(..).
+//
+//	This call is deprecated, use engiGetEntityAttributeByIterator.
+//
+int_t						DECL STDC	iterateOverProperties(
+												SdaiEntity				entity,
+												SdaiInteger				index
+											);
+
+//
+//		engiGetEntityAttributeIndex                             (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityAttributeIndex&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
 //				int_t					returns								OUT
 //
-//	This call is deprecated, please use call engiGetAttrIndexBN(..) instead.
+//	This call is deprecated, use engiGetEntityAttributePosition.
 //
-int_t			DECL STDC	engiGetEntityAttributeIndex(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+int_t						DECL STDC	engiGetEntityAttributeIndex(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8354,7 +9091,7 @@ static	inline	int_t	engiGetEntityAttributeIndex(
 #endif
 
 //
-//		engiGetEntityAttributeIndexEx                           (https://rdf.bg/ifcdoc/CP64/engiGetEntityAttributeIndexEx.html)
+//		engiGetEntityAttributeIndexEx                           (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityAttributeIndexEx&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //				bool					countedWithParents					IN
@@ -8362,14 +9099,14 @@ static	inline	int_t	engiGetEntityAttributeIndex(
 //
 //				int_t					returns								OUT
 //
-//	This call is deprecated, please use call engiGetAttrIndexExBN(..) instead.
+//	This call is deprecated, use engiGetEntityAttributePosition.
 //
-int_t			DECL STDC	engiGetEntityAttributeIndexEx(
-									SdaiEntity				entity,
-									SdaiString				attributeName,
-									bool					countedWithParents,
-									bool					countedWithInverse
-								);
+int_t						DECL STDC	engiGetEntityAttributeIndexEx(
+												SdaiEntity				entity,
+												SdaiString				attributeName,
+												bool					countedWithParents,
+												bool					countedWithInverse
+											);
 
 #ifdef __cplusplus
 	}
@@ -8397,7 +9134,7 @@ static	inline	int_t	engiGetEntityAttributeIndexEx(
 #endif
 
 //
-//		engiGetEntityArgumentName                               (https://rdf.bg/ifcdoc/CP64/engiGetEntityArgumentName.html)
+//		engiGetEntityArgumentName                               (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityArgumentName&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiInteger				index								IN
 //				SdaiPrimitiveType		valueType							IN
@@ -8405,14 +9142,14 @@ static	inline	int_t	engiGetEntityAttributeIndexEx(
 //
 //				SdaiString				returns								OUT
 //
-//	This call is deprecated, please use call engiGetAttrNameByIndex(..) instead.
+//	This call is deprecated, use engiGetEntityAttributeByIterator, engiGetAttrName.
 //
-SdaiString		DECL STDC	engiGetEntityArgumentName(
-									SdaiEntity				entity,
-									SdaiInteger				index,
-									SdaiPrimitiveType		valueType,
-									SdaiString				* attributeName
-								);
+SdaiString					DECL STDC	engiGetEntityArgumentName(
+												SdaiEntity				entity,
+												SdaiInteger				index,
+												SdaiPrimitiveType		valueType,
+												SdaiString				* attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8451,40 +9188,54 @@ static	inline	SdaiString	engiGetEntityArgumentName(
 				);
 }
 
+//
+//
+static	inline	SdaiString	engiGetEntityArgumentName(
+									SdaiEntity				entity,
+									SdaiInteger				index
+								)
+{
+	return	engiGetEntityArgumentName(
+					entity,
+					index,
+					sdaiSTRING							//	valueType
+				);
+}
+
 //}} End C++ polymorphic versions
 	extern "C" {
 #endif
 
 //
-//		engiGetEntityArgumentType                               (https://rdf.bg/ifcdoc/CP64/engiGetEntityArgumentType.html)
+//		engiGetEntityArgumentType                               (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityArgumentType&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiInteger				index								IN
 //				SdaiPrimitiveType		* attributeType						IN / OUT
 //
 //				void					returns
 //
-//	This call is deprecated, please use call engiGetAttrTypeByIndex(..) instead.
+//	This call is deprecated, use engiGetEntityAttributeByIterator, engiGetAttrType.
 //
-void			DECL STDC	engiGetEntityArgumentType(
-									SdaiEntity				entity,
-									SdaiInteger				index,
-									SdaiPrimitiveType		* attributeType
-								);
+void						DECL STDC	engiGetEntityArgumentType(
+												SdaiEntity				entity,
+												SdaiInteger				index,
+												SdaiPrimitiveType		* attributeType
+											);
 
 //
-//		engiGetAttrOptional                                     (https://rdf.bg/ifcdoc/CP64/engiGetAttrOptional.html)
+//		engiGetAttrOptional                                     (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrOptional&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				int_t					returns								OUT
 //
 //	This call is deprecated, please use call engiIsAttrOptional(..) instead.
 //
-int_t			DECL STDC	engiGetAttrOptional(
-									const SdaiAttr			attribute
-								);
+int_t						DECL STDC	engiGetAttrOptional(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiGetAttrOptionalBN                                   (https://rdf.bg/ifcdoc/CP64/engiGetAttrOptionalBN.html)
+//		engiGetAttrOptionalBN                                   (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrOptionalBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
@@ -8500,10 +9251,10 @@ int_t			DECL STDC	engiGetAttrOptional(
 //					)
 //			);
 //
-int_t			DECL STDC	engiGetAttrOptionalBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+int_t						DECL STDC	engiGetAttrOptionalBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8527,19 +9278,19 @@ static	inline	int_t	engiGetAttrOptionalBN(
 #endif
 
 //
-//		engiGetAttrInverse                                      (https://rdf.bg/ifcdoc/CP64/engiGetAttrInverse.html)
+//		engiGetAttrInverse                                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrInverse&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				int_t					returns								OUT
 //
 //	This call is deprecated, please use call engiIsAttrInverse(..) instead.
 //
-int_t			DECL STDC	engiGetAttrInverse(
-									const SdaiAttr			attribute
-								);
+int_t						DECL STDC	engiGetAttrInverse(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiGetAttrInverseBN                                    (https://rdf.bg/ifcdoc/CP64/engiGetAttrInverseBN.html)
+//		engiGetAttrInverseBN                                    (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrInverseBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //
@@ -8555,10 +9306,10 @@ int_t			DECL STDC	engiGetAttrInverse(
 //					)
 //			);
 //
-int_t			DECL STDC	engiGetAttrInverseBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName
-								);
+int_t						DECL STDC	engiGetAttrInverseBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8582,19 +9333,19 @@ static	inline	int_t	engiGetAttrInverseBN(
 #endif
 
 //
-//		engiAttrIsInverse                                       (https://rdf.bg/ifcdoc/CP64/engiAttrIsInverse.html)
+//		engiAttrIsInverse                                       (https://rdf.bg/ifcdoc/index.html?topic=engiAttrIsInverse&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				int_t					returns								OUT
 //
 //	This call is deprecated, please use call engiIsAttrInverse(..) instead.
 //
-int_t			DECL STDC	engiAttrIsInverse(
-									const SdaiAttr			attribute
-								);
+int_t						DECL STDC	engiAttrIsInverse(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiGetAttrDomain                                       (https://rdf.bg/ifcdoc/CP64/engiGetAttrDomain.html)
+//		engiGetAttrDomain                                       (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrDomain&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //				SdaiString				* domainName						IN / OUT
 //
@@ -8602,10 +9353,10 @@ int_t			DECL STDC	engiAttrIsInverse(
 //
 //	This call is deprecated, please use call engiGetAttrDomainName(..) instead.
 //
-SdaiString		DECL STDC	engiGetAttrDomain(
-									const SdaiAttr			attribute,
-									SdaiString				* domainName
-								);
+SdaiString					DECL STDC	engiGetAttrDomain(
+												const SdaiAttr			attribute,
+												SdaiString				* domainName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8641,7 +9392,7 @@ static	inline	SdaiString	engiGetAttrDomain(
 #endif
 
 //
-//		engiGetAttrDomainBN                                     (https://rdf.bg/ifcdoc/CP64/engiGetAttrDomainBN.html)
+//		engiGetAttrDomainBN                                     (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrDomainBN&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				attributeName						IN
 //				SdaiString				* domainName						IN / OUT
@@ -8659,11 +9410,11 @@ static	inline	SdaiString	engiGetAttrDomain(
 //				domainName
 //			);
 //
-SdaiString		DECL STDC	engiGetAttrDomainBN(
-									SdaiEntity				entity,
-									SdaiString				attributeName,
-									SdaiString				* domainName
-								);
+SdaiString					DECL STDC	engiGetAttrDomainBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName,
+												SdaiString				* domainName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8716,19 +9467,19 @@ static	inline	SdaiString	engiGetAttrDomainBN(
 #endif
 
 //
-//		engiGetEntityIsAbstract                                 (https://rdf.bg/ifcdoc/CP64/engiGetEntityIsAbstract.html)
+//		engiGetEntityIsAbstract                                 (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityIsAbstract&lang=CP64)
 //				SdaiEntity				entity								IN
 //
 //				int_t					returns								OUT
 //
 //	This call is deprecated, please use call engiIsEntityAbstract(..) instead.
 //
-int_t			DECL STDC	engiGetEntityIsAbstract(
-									SdaiEntity				entity
-								);
+int_t						DECL STDC	engiGetEntityIsAbstract(
+												SdaiEntity				entity
+											);
 
 //
-//		engiGetEntityIsAbstractBN                               (https://rdf.bg/ifcdoc/CP64/engiGetEntityIsAbstractBN.html)
+//		engiGetEntityIsAbstractBN                               (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityIsAbstractBN&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				entityName							IN
 //
@@ -8744,10 +9495,10 @@ int_t			DECL STDC	engiGetEntityIsAbstract(
 //					)
 //			);
 //
-int_t			DECL STDC	engiGetEntityIsAbstractBN(
-									SdaiModel				model,
-									SdaiString				entityName
-								);
+int_t						DECL STDC	engiGetEntityIsAbstractBN(
+												SdaiModel				model,
+												SdaiString				entityName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8771,13 +9522,13 @@ static	inline	int_t	engiGetEntityIsAbstractBN(
 #endif
 
 //
-//		engiGetAttributeTraits                                  (https://rdf.bg/ifcdoc/CP64/engiGetAttributeTraits.html)
+//		engiGetAttributeTraits                                  (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttributeTraits&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //				const char				** name								IN / OUT
 //				SdaiEntity				* definingEntity					IN / OUT
 //				bool					* isExplicit						IN / OUT
 //				bool					* isInverse							IN / OUT
-//				enum_express_attr_type	* attrType							IN / OUT
+//				enum_express_data_type	* attrType							IN / OUT
 //				SdaiEntity				* domainEntity						IN / OUT
 //				SchemaAggr				* aggregationDefinition				IN / OUT
 //				bool					* isOptional						IN / OUT
@@ -8786,17 +9537,17 @@ static	inline	int_t	engiGetEntityIsAbstractBN(
 //
 //	This call is deprecated, please use call engiGetAttrTraits(..) instead.
 //
-void			DECL STDC	engiGetAttributeTraits(
-									const SdaiAttr			attribute,
-									const char				** name,
-									SdaiEntity				* definingEntity,
-									bool					* isExplicit,
-									bool					* isInverse,
-									enum_express_attr_type	* attrType,
-									SdaiEntity				* domainEntity,
-									SchemaAggr				* aggregationDefinition,
-									bool					* isOptional
-								);
+void						DECL STDC	engiGetAttributeTraits(
+												const SdaiAttr			attribute,
+												const char				** name,
+												SdaiEntity				* definingEntity,
+												bool					* isExplicit,
+												bool					* isInverse,
+												enum_express_data_type	* attrType,
+												SdaiEntity				* domainEntity,
+												SchemaAggr				* aggregationDefinition,
+												bool					* isOptional
+											);
 
 #ifdef __cplusplus
 	}
@@ -8810,7 +9561,7 @@ static	inline	void	engiGetAttributeTraits(
 								SdaiEntity				* definingEntity,
 								bool					* isExplicit,
 								bool					* isInverse,
-								enum_express_attr_type	* attrType,
+								enum_express_data_type	* attrType,
 								SdaiEntity				* domainEntity,
 								SchemaAggr				* aggregationDefinition,
 								bool					* isOptional
@@ -8834,54 +9585,54 @@ static	inline	void	engiGetAttributeTraits(
 #endif
 
 //
-//		engiGetEntityNoArguments                                (https://rdf.bg/ifcdoc/CP64/engiGetEntityNoArguments.html)
+//		engiGetEntityNoArguments                                (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityNoArguments&lang=CP64)
 //				SdaiEntity				entity								IN
 //
 //				int_t					returns								OUT
 //
 //	This call is deprecated, please use call engiGetEntityNoAttributes(..) instead.
 //
-int_t			DECL STDC	engiGetEntityNoArguments(
-									SdaiEntity				entity
-								);
+int_t						DECL STDC	engiGetEntityNoArguments(
+												SdaiEntity				entity
+											);
 
 //
-//		engiGetArgumentType                                     (https://rdf.bg/ifcdoc/CP64/engiGetArgumentType.html)
+//		engiGetArgumentType                                     (https://rdf.bg/ifcdoc/index.html?topic=engiGetArgumentType&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				SdaiPrimitiveType		returns								OUT
 //
 //	This call is deprecated, please use call engiGetAttrType(..) instead.
 //
-SdaiPrimitiveType	DECL STDC	engiGetArgumentType(
-									const SdaiAttr			attribute
-								);
+SdaiPrimitiveType			DECL STDC	engiGetArgumentType(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiGetAttributeType                                    (https://rdf.bg/ifcdoc/CP64/engiGetAttributeType.html)
+//		engiGetAttributeType                                    (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttributeType&lang=CP64)
 //				const SdaiAttr			attribute							IN
 //
 //				SdaiPrimitiveType		returns								OUT
 //
 //	This call is deprecated, please use call engiGetAttrType(..) instead.
 //
-SdaiPrimitiveType	DECL STDC	engiGetAttributeType(
-									const SdaiAttr			attribute
-								);
+SdaiPrimitiveType			DECL STDC	engiGetAttributeType(
+												const SdaiAttr			attribute
+											);
 
 //
-//		engiGetEntityArgumentIndex                              (https://rdf.bg/ifcdoc/CP64/engiGetEntityArgumentIndex.html)
+//		engiGetEntityArgumentIndex                              (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityArgumentIndex&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				argumentName						IN
 //
 //				int_t					returns								OUT
 //
-//	This call is deprecated, please use call engiGetAttrIndexBN(..) instead.
+//	This call is deprecated, use engiGetEntityAttributePosition instead.
 //
-int_t			DECL STDC	engiGetEntityArgumentIndex(
-									SdaiEntity				entity,
-									SdaiString				argumentName
-								);
+int_t						DECL STDC	engiGetEntityArgumentIndex(
+												SdaiEntity				entity,
+												SdaiString				argumentName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8905,7 +9656,7 @@ static	inline	int_t	engiGetEntityArgumentIndex(
 #endif
 
 //
-//		engiGetAggrElement                                      (https://rdf.bg/ifcdoc/CP64/engiGetAggrElement.html)
+//		engiGetAggrElement                                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetAggrElement&lang=CP64)
 //				const SdaiAggr			aggregate							IN
 //				SdaiInteger				index								IN
 //				SdaiPrimitiveType		valueType							IN
@@ -8915,15 +9666,15 @@ static	inline	int_t	engiGetEntityArgumentIndex(
 //
 //	This call is deprecated, please use call sdaiGetAggrByIndex(..) instead.
 //
-void			DECL * STDC	engiGetAggrElement(
-									const SdaiAggr			aggregate,
-									SdaiInteger				index,
-									SdaiPrimitiveType		valueType,
-									void					* value
-								);
+void						DECL * STDC	engiGetAggrElement(
+												const SdaiAggr			aggregate,
+												SdaiInteger				index,
+												SdaiPrimitiveType		valueType,
+												void					* value
+											);
 
 //
-//		engiGetEntityArgument                                   (https://rdf.bg/ifcdoc/CP64/engiGetEntityArgument.html)
+//		engiGetEntityArgument                                   (https://rdf.bg/ifcdoc/index.html?topic=engiGetEntityArgument&lang=CP64)
 //				SdaiEntity				entity								IN
 //				SdaiString				argumentName						IN
 //
@@ -8931,10 +9682,10 @@ void			DECL * STDC	engiGetAggrElement(
 //
 //	This call is deprecated, please use call sdaiGetAttrDefinition(..) instead.
 //
-SdaiAttr		DECL STDC	engiGetEntityArgument(
-									SdaiEntity				entity,
-									SdaiString				argumentName
-								);
+SdaiAttr					DECL STDC	engiGetEntityArgument(
+												SdaiEntity				entity,
+												SdaiString				argumentName
+											);
 
 #ifdef __cplusplus
 	}
@@ -8958,7 +9709,7 @@ static	inline	SdaiAttr	engiGetEntityArgument(
 #endif
 
 //
-//		sdaiGetADBTypePathx                                     (https://rdf.bg/ifcdoc/CP64/sdaiGetADBTypePathx.html)
+//		sdaiGetADBTypePathx                                     (https://rdf.bg/ifcdoc/index.html?topic=sdaiGetADBTypePathx&lang=CP64)
 //				const SdaiADB			ADB									IN
 //				int_t					typeNameNumber						IN
 //				SdaiString				* path								IN / OUT
@@ -8967,11 +9718,11 @@ static	inline	SdaiAttr	engiGetEntityArgument(
 //
 //	This call is deprecated, please use call sdaiGetADBTypePath(..) instead.
 //
-SdaiString		DECL STDC	sdaiGetADBTypePathx(
-									const SdaiADB			ADB,
-									int_t					typeNameNumber,
-									SdaiString				* path
-								);
+SdaiString					DECL STDC	sdaiGetADBTypePathx(
+												const SdaiADB			ADB,
+												int_t					typeNameNumber,
+												SdaiString				* path
+											);
 
 #ifdef __cplusplus
 	}
@@ -9011,7 +9762,7 @@ static	inline	SdaiString	sdaiGetADBTypePathx(
 #endif
 
 //
-//		xxxxOpenModelByStream                                   (https://rdf.bg/ifcdoc/CP64/xxxxOpenModelByStream.html)
+//		xxxxOpenModelByStream                                   (https://rdf.bg/ifcdoc/index.html?topic=xxxxOpenModelByStream&lang=CP64)
 //				int_t					repository							IN
 //				const void				* callback							IN
 //				SdaiString				schemaName							IN
@@ -9020,11 +9771,11 @@ static	inline	SdaiString	sdaiGetADBTypePathx(
 //
 //	This call is deprecated, please use call engiOpenModelByStream(..) instead.
 //
-int_t			DECL STDC	xxxxOpenModelByStream(
-									int_t					repository,
-									const void				* callback,
-									SdaiString				schemaName
-								);
+int_t						DECL STDC	xxxxOpenModelByStream(
+												int_t					repository,
+												const void				* callback,
+												SdaiString				schemaName
+											);
 
 #ifdef __cplusplus
 	}
@@ -9050,34 +9801,34 @@ static	inline	int_t	xxxxOpenModelByStream(
 #endif
 
 //
-//		sdaiplusGetAggregationType                              (https://rdf.bg/ifcdoc/CP64/sdaiplusGetAggregationType.html)
+//		sdaiplusGetAggregationType                              (https://rdf.bg/ifcdoc/index.html?topic=sdaiplusGetAggregationType&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAggr			aggregate							IN
 //
 //				int_t					returns								OUT
 //
-//	This call is deprecated, please use call .... instead.
+//	This call is deprecated, please use call engiGetAttrType(..) instead.
 //
-int_t			DECL STDC	sdaiplusGetAggregationType(
-									SdaiInstance			instance,
-									const SdaiAggr			aggregate
-								);
+int_t						DECL STDC	sdaiplusGetAggregationType(
+												SdaiInstance			instance,
+												const SdaiAggr			aggregate
+											);
 
 //
-//		xxxxGetAttrType                                         (https://rdf.bg/ifcdoc/CP64/xxxxGetAttrType.html)
+//		xxxxGetAttrType                                         (https://rdf.bg/ifcdoc/index.html?topic=xxxxGetAttrType&lang=CP64)
 //				SdaiInstance			instance							IN
 //				const SdaiAttr			attribute							IN
 //				SdaiString				* attributeType						IN / OUT
 //
 //				int_t					returns								OUT
 //
-//	This call is deprecated, please use calls engiGetAttrType(..) instead.
+//	This call is deprecated, please use call engiGetAttrType(..) instead.
 //
-int_t			DECL STDC	xxxxGetAttrType(
-									SdaiInstance			instance,
-									const SdaiAttr			attribute,
-									SdaiString				* attributeType
-								);
+int_t						DECL STDC	xxxxGetAttrType(
+												SdaiInstance			instance,
+												const SdaiAttr			attribute,
+												SdaiString				* attributeType
+											);
 
 #ifdef __cplusplus
 	}
@@ -9103,7 +9854,7 @@ static	inline	int_t	xxxxGetAttrType(
 #endif
 
 //
-//		xxxxGetAttrTypeBN                                       (https://rdf.bg/ifcdoc/CP64/xxxxGetAttrTypeBN.html)
+//		xxxxGetAttrTypeBN                                       (https://rdf.bg/ifcdoc/index.html?topic=xxxxGetAttrTypeBN&lang=CP64)
 //				SdaiInstance			instance							IN
 //				SdaiString				attributeName						IN
 //				SdaiString				* attributeType						IN / OUT
@@ -9124,11 +9875,11 @@ static	inline	int_t	xxxxGetAttrType(
 //				attributeType
 //			);
 //
-int_t			DECL STDC	xxxxGetAttrTypeBN(
-									SdaiInstance			instance,
-									SdaiString				attributeName,
-									SdaiString				* attributeType
-								);
+int_t						DECL STDC	xxxxGetAttrTypeBN(
+												SdaiInstance			instance,
+												SdaiString				attributeName,
+												SdaiString				* attributeType
+											);
 
 #ifdef __cplusplus
 	}
@@ -9154,7 +9905,7 @@ static	inline	int_t	xxxxGetAttrTypeBN(
 #endif
 
 //
-//		GetSPFFHeaderItemUnicode                                (https://rdf.bg/ifcdoc/CP64/GetSPFFHeaderItemUnicode.html)
+//		GetSPFFHeaderItemUnicode                                (https://rdf.bg/ifcdoc/index.html?topic=GetSPFFHeaderItemUnicode&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					itemIndex							IN
 //				int_t					itemSubIndex						IN
@@ -9165,20 +9916,303 @@ static	inline	int_t	xxxxGetAttrTypeBN(
 //
 //	This call is deprecated, please use call GetSPFFHeaderItem instead
 //
-int_t			DECL STDC	GetSPFFHeaderItemUnicode(
-									SdaiModel				model,
-									int_t					itemIndex,
-									int_t					itemSubIndex,
-									unsigned char			* buffer,
-									int_t					bufferLength
-								);
+int_t						DECL STDC	GetSPFFHeaderItemUnicode(
+												SdaiModel				model,
+												int_t					itemIndex,
+												int_t					itemSubIndex,
+												unsigned char			* buffer,
+												int_t					bufferLength
+											);
+
+//
+//		engiGetAttrIndex                                        (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrIndex&lang=CP64)
+//				SdaiAttr				attribute							IN
+//
+//				int_t					returns								OUT
+//
+//	This call works for non-complex entities and entities without multiple inheritance,
+//	it is advised not to use this call for other schemas.
+//
+//	This call is deprecated, use call engiGetEntityAttributePosition instead.
+//
+int_t						DECL STDC	engiGetAttrIndex(
+												SdaiAttr				attribute
+											);
+
+//
+//		engiGetAttrIndexBN                                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrIndexBN&lang=CP64)
+//				SdaiEntity				entity								IN
+//				SdaiString				attributeName						IN
+//
+//				int_t					returns								OUT
+//
+//	This call works for non-complex entities and entities without multiple inheritance,
+//	it is advised not to use this call for other schemas.
+//
+//	Technically engiGetAttrIndexBN will transform into the following call
+//		engiGetAttrIndex(
+//				sdaiGetAttrDefinition(
+//						entity,
+//						attributeName
+//					)
+//			);
+//
+//	This call is deprecated, use call engiGetEntityAttributePosition instead.
+//
+int_t						DECL STDC	engiGetAttrIndexBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	int_t	engiGetAttrIndexBN(
+								SdaiEntity				entity,
+								char					* attributeName
+							)
+{
+	return	engiGetAttrIndexBN(
+					entity,
+					(SdaiString) attributeName
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		engiGetAttrIndexEx                                      (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrIndexEx&lang=CP64)
+//				SdaiAttr				attribute							IN
+//				bool					countedWithParents					IN
+//				bool					countedWithInverse					IN
+//
+//				int_t					returns								OUT
+//
+//	This call works for non-complex entities and entities without multiple inheritance,
+//	it is advised not to use this call for other schemas.
+//
+//	This call is deprecated, use call engiGetEntityAttributePosition instead.
+//
+int_t						DECL STDC	engiGetAttrIndexEx(
+												SdaiAttr				attribute,
+												bool					countedWithParents,
+												bool					countedWithInverse
+											);
+
+//
+//		engiGetAttrIndexExBN                                    (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrIndexExBN&lang=CP64)
+//				SdaiEntity				entity								IN
+//				SdaiString				attributeName						IN
+//				bool					countedWithParents					IN
+//				bool					countedWithInverse					IN
+//
+//				int_t					returns								OUT
+//
+//	This call works for non-complex entities and entities without multiple inheritance,
+//	it is advised not to use this call for other schemas.
+//
+//	Technically engiGetAttrIndexExBN will transform into the following call
+//		engiGetAttrIndexEx(
+//				sdaiGetAttrDefinition(
+//						entity,
+//						attributeName
+//					),
+//				countedWithParents,
+//				countedWithInverse
+//			);
+//
+//	This call is deprecated, use call engiGetEntityAttributePosition instead.
+//
+int_t						DECL STDC	engiGetAttrIndexExBN(
+												SdaiEntity				entity,
+												SdaiString				attributeName,
+												bool					countedWithParents,
+												bool					countedWithInverse
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	int_t	engiGetAttrIndexExBN(
+								SdaiEntity				entity,
+								char					* attributeName,
+								bool					countedWithParents,
+								bool					countedWithInverse
+							)
+{
+	return	engiGetAttrIndexExBN(
+					entity,
+					(SdaiString) attributeName,
+					countedWithParents,
+					countedWithInverse
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		engiGetAttrNameByIndex                                  (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrNameByIndex&lang=CP64)
+//				SdaiEntity				entity								IN
+//				SdaiInteger				index								IN
+//				SdaiPrimitiveType		valueType							IN
+//				SdaiString				* attributeName						IN / OUT
+//
+//				SdaiString				returns								OUT
+//
+//	This call can be used to retrieve the name of the n-th argument of the given entity. Arguments of parent entities are included in the index. Both explicit and inverse attributes are included.
+//
+//	This call is deprecated, use SdaiAttr or attribute name as primary data and engiGetEntityAttributePosition.
+//
+SdaiString					DECL STDC	engiGetAttrNameByIndex(
+												SdaiEntity				entity,
+												SdaiInteger				index,
+												SdaiPrimitiveType		valueType,
+												SdaiString				* attributeName
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	SdaiString	engiGetAttrNameByIndex(
+									SdaiEntity				entity,
+									SdaiInteger				index,
+									SdaiPrimitiveType		valueType,
+									char					** attributeName
+								)
+{
+	return	engiGetAttrNameByIndex(
+					entity,
+					index,
+					valueType,
+					(SdaiString*) attributeName
+				);
+}
+
+//
+//
+static	inline	SdaiString	engiGetAttrNameByIndex(
+									SdaiEntity				entity,
+									SdaiInteger				index,
+									SdaiPrimitiveType		valueType
+								)
+{
+	return	engiGetAttrNameByIndex(
+					entity,
+					index,
+					valueType,
+					(SdaiString*) nullptr				//	attributeName
+				);
+}
+
+//
+//
+static	inline	SdaiString	engiGetAttrNameByIndex(
+									SdaiEntity				entity,
+									SdaiInteger				index
+								)
+{
+	return	engiGetAttrNameByIndex(
+					entity,
+					index,
+					sdaiSTRING							//	valueType
+				);
+}
+
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
+//
+//		engiGetAttrTypeByIndex                                  (https://rdf.bg/ifcdoc/index.html?topic=engiGetAttrTypeByIndex&lang=CP64)
+//				SdaiEntity				entity								IN
+//				SdaiInteger				index								IN
+//				SdaiPrimitiveType		* attributeType						IN / OUT
+//
+//				void					returns
+//
+//	This call can be used to retrieve the type of the n-th argument of the given entity. In case of a select argument no relevant information is given by this call as it depends on the instance.
+//	Arguments of parent entities are included in the index. Both explicit and inverse attributes are included.
+//
+//	This call is deprecated, use engiGetEntityAttributePosition, engiGetEntityAttributeByIterator, engiGetAttrType.
+//
+void						DECL STDC	engiGetAttrTypeByIndex(
+												SdaiEntity				entity,
+												SdaiInteger				index,
+												SdaiPrimitiveType		* attributeType
+											);
+
+//
+//		xxxxGetAttrNameByIndex                                  (https://rdf.bg/ifcdoc/index.html?topic=xxxxGetAttrNameByIndex&lang=CP64)
+//				SdaiInstance			instance							IN
+//				SdaiInteger				index								IN
+//				SdaiString				* name								IN / OUT
+//
+//				SdaiString				returns								OUT
+//
+//	This call is deprecated, use SdaiAttr or attribute name as primary data and engiGetEntityAttributePosition, engiGetEntityAttributeByIterator, engiGetAttrName.
+//
+SdaiString					DECL STDC	xxxxGetAttrNameByIndex(
+												SdaiInstance			instance,
+												SdaiInteger				index,
+												SdaiString				* name
+											);
+
+#ifdef __cplusplus
+	}
+//{{ Begin C++ polymorphic versions
+
+//
+//
+static	inline	SdaiString	xxxxGetAttrNameByIndex(
+									SdaiInstance			instance,
+									SdaiInteger				index,
+									char					** name
+								)
+{
+	return	xxxxGetAttrNameByIndex(
+					instance,
+					index,
+					(SdaiString*) name
+				);
+}
+
+//
+//
+static	inline	SdaiString	xxxxGetAttrNameByIndex(
+									SdaiInstance			instance,
+									SdaiInteger				index
+								)
+{
+	return	xxxxGetAttrNameByIndex(
+					instance,
+					index,
+					(SdaiString*) nullptr				//	name
+				);
+}
 
 //
 //  Validation
 //
 
+//}} End C++ polymorphic versions
+	extern "C" {
+#endif
+
 //
-//		validateSetOptions                                      (https://rdf.bg/ifcdoc/CP64/validateSetOptions.html)
+//		validateSetOptions                                      (https://rdf.bg/ifcdoc/index.html?topic=validateSetOptions&lang=CP64)
 //				int_t					timeLimitSeconds					IN
 //				int_t					issueCntLimit						IN
 //				bool					showEachIssueOnce					IN
@@ -9209,16 +10243,16 @@ int_t			DECL STDC	GetSPFFHeaderItemUnicode(
 //		bit 15:	(__CALL_ARGUMENT)					validateModel/validateInstance function argument should be model/instance
 //		bit 63:	(__INTERNAL_ERROR)					unspecified error
 //
-void			DECL STDC	validateSetOptions(
-									int_t					timeLimitSeconds,
-									int_t					issueCntLimit,
-									bool					showEachIssueOnce,
-									uint64_t				issueTypes,
-									uint64_t				mask
-								);
+void						DECL STDC	validateSetOptions(
+												int_t					timeLimitSeconds,
+												int_t					issueCntLimit,
+												bool					showEachIssueOnce,
+												uint64_t				issueTypes,
+												uint64_t				mask
+											);
 
 //
-//		validateGetOptions                                      (https://rdf.bg/ifcdoc/CP64/validateGetOptions.html)
+//		validateGetOptions                                      (https://rdf.bg/ifcdoc/index.html?topic=validateGetOptions&lang=CP64)
 //				int_t					* timeLimitSeconds					IN / OUT
 //				int_t					* issueCntLimit						IN / OUT
 //				bool					* showEachIssueOnce					IN / OUT
@@ -9249,51 +10283,51 @@ void			DECL STDC	validateSetOptions(
 //		bit 15:	(__CALL_ARGUMENT)					validateModel/validateInstance function argument should be model/instance
 //		bit 63:	(__INTERNAL_ERROR)					unspecified error
 //
-uint64_t		DECL STDC	validateGetOptions(
-									int_t					* timeLimitSeconds,
-									int_t					* issueCntLimit,
-									bool					* showEachIssueOnce,
-									uint64_t				mask
-								);
+uint64_t					DECL STDC	validateGetOptions(
+												int_t					* timeLimitSeconds,
+												int_t					* issueCntLimit,
+												bool					* showEachIssueOnce,
+												uint64_t				mask
+											);
 
 //
-//		validateModel                                           (https://rdf.bg/ifcdoc/CP64/validateModel.html)
+//		validateModel                                           (https://rdf.bg/ifcdoc/index.html?topic=validateModel&lang=CP64)
 //				SdaiModel				model								IN
 //
 //				ValidationResults		returns								OUT
 //
 //	Apply validation of a model
 //
-ValidationResults	DECL STDC	validateModel(
-									SdaiModel				model
-								);
+ValidationResults			DECL STDC	validateModel(
+												SdaiModel				model
+											);
 
 //
-//		validateInstance                                        (https://rdf.bg/ifcdoc/CP64/validateInstance.html)
+//		validateInstance                                        (https://rdf.bg/ifcdoc/index.html?topic=validateInstance&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				ValidationResults		returns								OUT
 //
 //	Apply validation of an instance
 //
-ValidationResults	DECL STDC	validateInstance(
-									SdaiInstance			instance
-								);
+ValidationResults			DECL STDC	validateInstance(
+												SdaiInstance			instance
+											);
 
 //
-//		validateFreeResults                                     (https://rdf.bg/ifcdoc/CP64/validateFreeResults.html)
+//		validateFreeResults                                     (https://rdf.bg/ifcdoc/index.html?topic=validateFreeResults&lang=CP64)
 //				ValidationResults		results								IN
 //
 //				void					returns
 //
 //	Clean validation results
 //
-void			DECL STDC	validateFreeResults(
-									ValidationResults		results
-								);
+void						DECL STDC	validateFreeResults(
+												ValidationResults		results
+											);
 
 //
-//		validateGetFirstIssue                                   (https://rdf.bg/ifcdoc/CP64/validateGetFirstIssue.html)
+//		validateGetFirstIssue                                   (https://rdf.bg/ifcdoc/index.html?topic=validateGetFirstIssue&lang=CP64)
 //				ValidationResults		results								IN
 //
 //				ValidationIssue			returns								OUT
@@ -9301,12 +10335,12 @@ void			DECL STDC	validateFreeResults(
 //	Get first issue from validation results.
 //	If no issues inside validation results or validation results is NULL it will return NULL.
 //
-ValidationIssue	DECL STDC	validateGetFirstIssue(
-									ValidationResults		results
-								);
+ValidationIssue				DECL STDC	validateGetFirstIssue(
+												ValidationResults		results
+											);
 
 //
-//		validateGetNextIssue                                    (https://rdf.bg/ifcdoc/CP64/validateGetNextIssue.html)
+//		validateGetNextIssue                                    (https://rdf.bg/ifcdoc/index.html?topic=validateGetNextIssue&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				ValidationIssue			returns								OUT
@@ -9314,12 +10348,12 @@ ValidationIssue	DECL STDC	validateGetFirstIssue(
 //	Get next issue based on a given issue.
 //	If no issues left or validation issue is NULL it will return NULL.
 //
-ValidationIssue	DECL STDC	validateGetNextIssue(
-									ValidationIssue			issue
-								);
+ValidationIssue				DECL STDC	validateGetNextIssue(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetStatus                                       (https://rdf.bg/ifcdoc/CP64/validateGetStatus.html)
+//		validateGetStatus                                       (https://rdf.bg/ifcdoc/index.html?topic=validateGetStatus&lang=CP64)
 //				ValidationResults		results								IN
 //
 //				enum_validation_status	returns								OUT
@@ -9332,12 +10366,12 @@ ValidationIssue	DECL STDC	validateGetNextIssue(
 //		value 3:	(__TIME_EXCEED)					validation was finished because of reach time limit
 //		value 4:	(__COUNT_EXCEED)				validation was finished because of reach of issue's numbers limit
 //
-enum_validation_status	DECL STDC	validateGetStatus(
-									ValidationResults		results
-								);
+enum_validation_status		DECL STDC	validateGetStatus(
+												ValidationResults		results
+											);
 
 //
-//		validateGetIssueType                                    (https://rdf.bg/ifcdoc/CP64/validateGetIssueType.html)
+//		validateGetIssueType                                    (https://rdf.bg/ifcdoc/index.html?topic=validateGetIssueType&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				enum_validation_type	returns								OUT
@@ -9362,112 +10396,112 @@ enum_validation_status	DECL STDC	validateGetStatus(
 //		bit 15:	(__CALL_ARGUMENT)					validateModel/validateInstance function argument should be model/instance
 //		bit 63:	(__INTERNAL_ERROR)					unspecified error
 //
-enum_validation_type	DECL STDC	validateGetIssueType(
-									ValidationIssue			issue
-								);
+enum_validation_type		DECL STDC	validateGetIssueType(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetInstance                                     (https://rdf.bg/ifcdoc/CP64/validateGetInstance.html)
+//		validateGetInstance                                     (https://rdf.bg/ifcdoc/index.html?topic=validateGetInstance&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				SdaiInstance			returns								OUT
 //
 //	Returns the (first) instance related to the given issue.
 //
-SdaiInstance	DECL STDC	validateGetInstance(
-									ValidationIssue			issue
-								);
+SdaiInstance				DECL STDC	validateGetInstance(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetInstanceRelated                              (https://rdf.bg/ifcdoc/CP64/validateGetInstanceRelated.html)
+//		validateGetInstanceRelated                              (https://rdf.bg/ifcdoc/index.html?topic=validateGetInstanceRelated&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				SdaiInstance			returns								OUT
 //
 //	Returns the second instance related to the given issue (if relevant).
 //
-SdaiInstance	DECL STDC	validateGetInstanceRelated(
-									ValidationIssue			issue
-								);
+SdaiInstance				DECL STDC	validateGetInstanceRelated(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetEntity                                       (https://rdf.bg/ifcdoc/CP64/validateGetEntity.html)
+//		validateGetEntity                                       (https://rdf.bg/ifcdoc/index.html?topic=validateGetEntity&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				SdaiEntity				returns								OUT
 //
 //	Returns the entity handle related to the given issue (if relevant).
 //
-SdaiEntity		DECL STDC	validateGetEntity(
-									ValidationIssue			issue
-								);
+SdaiEntity					DECL STDC	validateGetEntity(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetAttr                                         (https://rdf.bg/ifcdoc/CP64/validateGetAttr.html)
+//		validateGetAttr                                         (https://rdf.bg/ifcdoc/index.html?topic=validateGetAttr&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				SdaiAttr				returns								OUT
 //
 //	Returns the attribute handle related to the given issue (if relevant).
 //
-SdaiAttr		DECL STDC	validateGetAttr(
-									ValidationIssue			issue
-								);
+SdaiAttr					DECL STDC	validateGetAttr(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetAggrLevel                                    (https://rdf.bg/ifcdoc/CP64/validateGetAggrLevel.html)
+//		validateGetAggrLevel                                    (https://rdf.bg/ifcdoc/index.html?topic=validateGetAggrLevel&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				ValidationIssueLevel	returns								OUT
 //
 //	Specifies nesting level of aggregation or 0.
 //
-ValidationIssueLevel	DECL STDC	validateGetAggrLevel(
-									ValidationIssue			issue
-								);
+ValidationIssueLevel		DECL STDC	validateGetAggrLevel(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetAggrIndArray                                 (https://rdf.bg/ifcdoc/CP64/validateGetAggrIndArray.html)
+//		validateGetAggrIndArray                                 (https://rdf.bg/ifcdoc/index.html?topic=validateGetAggrIndArray&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				const int_t				* returns							OUT
 //
 //	Array of indices for each aggregation size is aggrLevel.
 //
-const int_t		DECL * STDC	validateGetAggrIndArray(
-									ValidationIssue			issue
-								);
+const int_t					DECL * STDC	validateGetAggrIndArray(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetIssueLevel                                   (https://rdf.bg/ifcdoc/CP64/validateGetIssueLevel.html)
+//		validateGetIssueLevel                                   (https://rdf.bg/ifcdoc/index.html?topic=validateGetIssueLevel&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				int_t					returns								OUT
 //
 //	Returns the issue level (i.e. severity of the issue) of the issue given as input.
 //
-int_t			DECL STDC	validateGetIssueLevel(
-									ValidationIssue			issue
-								);
+int_t						DECL STDC	validateGetIssueLevel(
+												ValidationIssue			issue
+											);
 
 //
-//		validateGetDescription                                  (https://rdf.bg/ifcdoc/CP64/validateGetDescription.html)
+//		validateGetDescription                                  (https://rdf.bg/ifcdoc/index.html?topic=validateGetDescription&lang=CP64)
 //				ValidationIssue			issue								IN
 //
 //				SdaiString				returns								OUT
 //
 //	Returns the description text of the issue given as input.
 //
-SdaiString		DECL STDC	validateGetDescription(
-									ValidationIssue			issue
-								);
+SdaiString					DECL STDC	validateGetDescription(
+												ValidationIssue			issue
+											);
 
 //
 //  Deprecated API Calls (GEOMETRY)
 //
 
 //
-//		initializeModellingInstance                             (https://rdf.bg/ifcdoc/CP64/initializeModellingInstance.html)
+//		initializeModellingInstance                             (https://rdf.bg/ifcdoc/index.html?topic=initializeModellingInstance&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					* noVertices						IN / OUT
 //				int_t					* noIndices							IN / OUT
@@ -9478,16 +10512,16 @@ SdaiString		DECL STDC	validateGetDescription(
 //
 //	This call is deprecated, please use call CalculateInstance().
 //
-int_t			DECL STDC	initializeModellingInstance(
-									SdaiModel				model,
-									int_t					* noVertices,
-									int_t					* noIndices,
-									double					scale,
-									SdaiInstance			instance
-								);
+int_t						DECL STDC	initializeModellingInstance(
+												SdaiModel				model,
+												int_t					* noVertices,
+												int_t					* noIndices,
+												double					scale,
+												SdaiInstance			instance
+											);
 
 //
-//		finalizeModelling                                       (https://rdf.bg/ifcdoc/CP64/finalizeModelling.html)
+//		finalizeModelling                                       (https://rdf.bg/ifcdoc/index.html?topic=finalizeModelling&lang=CP64)
 //				SdaiModel				model								IN
 //				float					* vertices							IN / OUT
 //				int_t					* indices							IN / OUT
@@ -9497,15 +10531,15 @@ int_t			DECL STDC	initializeModellingInstance(
 //
 //	This call is deprecated, please use call UpdateInstanceVertexBuffer() and UpdateInstanceIndexBuffer().
 //
-int_t			DECL STDC	finalizeModelling(
-									SdaiModel				model,
-									float					* vertices,
-									int_t					* indices,
-									int_t					FVF
-								);
+int_t						DECL STDC	finalizeModelling(
+												SdaiModel				model,
+												float					* vertices,
+												int_t					* indices,
+												int_t					FVF
+											);
 
 //
-//		getInstanceInModelling                                  (https://rdf.bg/ifcdoc/CP64/getInstanceInModelling.html)
+//		getInstanceInModelling                                  (https://rdf.bg/ifcdoc/index.html?topic=getInstanceInModelling&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiInstance			instance							IN
 //				int_t					mode								IN
@@ -9517,17 +10551,17 @@ int_t			DECL STDC	finalizeModelling(
 //
 //	This call is deprecated, there is no direct/easy replacement although the functionality is present. If you still use this call please contact RDF to find a solution together.
 //
-int_t			DECL STDC	getInstanceInModelling(
-									SdaiModel				model,
-									SdaiInstance			instance,
-									int_t					mode,
-									int_t					* startVertex,
-									int_t					* startIndex,
-									int_t					* primitiveCount
-								);
+int_t						DECL STDC	getInstanceInModelling(
+												SdaiModel				model,
+												SdaiInstance			instance,
+												int_t					mode,
+												int_t					* startVertex,
+												int_t					* startIndex,
+												int_t					* primitiveCount
+											);
 
 //
-//		setVertexOffset                                         (https://rdf.bg/ifcdoc/CP64/setVertexOffset.html)
+//		setVertexOffset                                         (https://rdf.bg/ifcdoc/index.html?topic=setVertexOffset&lang=CP64)
 //				SdaiModel				model								IN
 //				double					x									IN
 //				double					y									IN
@@ -9537,15 +10571,15 @@ int_t			DECL STDC	getInstanceInModelling(
 //
 //	This call is deprecated, please use call SetVertexBufferOffset().
 //
-void			DECL STDC	setVertexOffset(
-									SdaiModel				model,
-									double					x,
-									double					y,
-									double					z
-								);
+void						DECL STDC	setVertexOffset(
+												SdaiModel				model,
+												double					x,
+												double					y,
+												double					z
+											);
 
 //
-//		setFormat                                               (https://rdf.bg/ifcdoc/CP64/setFormat.html)
+//		setFormat                                               (https://rdf.bg/ifcdoc/index.html?topic=setFormat&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					setting								IN
 //				int_t					mask								IN
@@ -9554,26 +10588,26 @@ void			DECL STDC	setVertexOffset(
 //
 //	This call is deprecated, please use call SetFormat().
 //
-void			DECL STDC	setFormat(
-									SdaiModel				model,
-									int_t					setting,
-									int_t					mask
-								);
+void						DECL STDC	setFormat(
+												SdaiModel				model,
+												int_t					setting,
+												int_t					mask
+											);
 
 //
-//		getConceptualFaceCnt                                    (https://rdf.bg/ifcdoc/CP64/getConceptualFaceCnt.html)
+//		getConceptualFaceCnt                                    (https://rdf.bg/ifcdoc/index.html?topic=getConceptualFaceCnt&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				int_t					returns								OUT
 //
 //	This call is deprecated, please use call GetConceptualFaceCnt().
 //
-int_t			DECL STDC	getConceptualFaceCnt(
-									SdaiInstance			instance
-								);
+int_t						DECL STDC	getConceptualFaceCnt(
+												SdaiInstance			instance
+											);
 
 //
-//		getConceptualFaceEx                                     (https://rdf.bg/ifcdoc/CP64/getConceptualFaceEx.html)
+//		getConceptualFaceEx                                     (https://rdf.bg/ifcdoc/index.html?topic=getConceptualFaceEx&lang=CP64)
 //				SdaiInstance			instance							IN
 //				int_t					index								IN
 //				int_t					* startIndexTriangles				IN / OUT
@@ -9591,23 +10625,23 @@ int_t			DECL STDC	getConceptualFaceCnt(
 //
 //	This call is deprecated, please use call GetConceptualFaceEx().
 //
-int_t			DECL STDC	getConceptualFaceEx(
-									SdaiInstance			instance,
-									int_t					index,
-									int_t					* startIndexTriangles,
-									int_t					* noIndicesTriangles,
-									int_t					* startIndexLines,
-									int_t					* noIndicesLines,
-									int_t					* startIndexPoints,
-									int_t					* noIndicesPoints,
-									int_t					* startIndexFacePolygons,
-									int_t					* noIndicesFacePolygons,
-									int_t					* startIndexConceptualFacePolygons,
-									int_t					* noIndicesConceptualFacePolygons
-								);
+int_t						DECL STDC	getConceptualFaceEx(
+												SdaiInstance			instance,
+												int_t					index,
+												int_t					* startIndexTriangles,
+												int_t					* noIndicesTriangles,
+												int_t					* startIndexLines,
+												int_t					* noIndicesLines,
+												int_t					* startIndexPoints,
+												int_t					* noIndicesPoints,
+												int_t					* startIndexFacePolygons,
+												int_t					* noIndicesFacePolygons,
+												int_t					* startIndexConceptualFacePolygons,
+												int_t					* noIndicesConceptualFacePolygons
+											);
 
 //
-//		createGeometryConversion                                (https://rdf.bg/ifcdoc/CP64/createGeometryConversion.html)
+//		createGeometryConversion                                (https://rdf.bg/ifcdoc/index.html?topic=createGeometryConversion&lang=CP64)
 //				SdaiInstance			instance							IN
 //				int64_t					* owlInstance						IN / OUT
 //
@@ -9615,25 +10649,25 @@ int_t			DECL STDC	getConceptualFaceEx(
 //
 //	This call is deprecated, please use call owlBuildInstance.
 //
-void			DECL STDC	createGeometryConversion(
-									SdaiInstance			instance,
-									int64_t					* owlInstance
-								);
+void						DECL STDC	createGeometryConversion(
+												SdaiInstance			instance,
+												int64_t					* owlInstance
+											);
 
 //
-//		convertInstance                                         (https://rdf.bg/ifcdoc/CP64/convertInstance.html)
+//		convertInstance                                         (https://rdf.bg/ifcdoc/index.html?topic=convertInstance&lang=CP64)
 //				SdaiInstance			instance							IN
 //
 //				void					returns
 //
 //	This call is deprecated, please use call owlBuildInstance.
 //
-void			DECL STDC	convertInstance(
-									SdaiInstance			instance
-								);
+void						DECL STDC	convertInstance(
+												SdaiInstance			instance
+											);
 
 //
-//		initializeModellingInstanceEx                           (https://rdf.bg/ifcdoc/CP64/initializeModellingInstanceEx.html)
+//		initializeModellingInstanceEx                           (https://rdf.bg/ifcdoc/index.html?topic=initializeModellingInstanceEx&lang=CP64)
 //				SdaiModel				model								IN
 //				int_t					* noVertices						IN / OUT
 //				int_t					* noIndices							IN / OUT
@@ -9645,17 +10679,17 @@ void			DECL STDC	convertInstance(
 //
 //	This call is deprecated, please use call CalculateInstance().
 //
-int_t			DECL STDC	initializeModellingInstanceEx(
-									SdaiModel				model,
-									int_t					* noVertices,
-									int_t					* noIndices,
-									double					scale,
-									SdaiInstance			instance,
-									int_t					instanceList
-								);
+int_t						DECL STDC	initializeModellingInstanceEx(
+												SdaiModel				model,
+												int_t					* noVertices,
+												int_t					* noIndices,
+												double					scale,
+												SdaiInstance			instance,
+												int_t					instanceList
+											);
 
 //
-//		exportModellingAsOWL                                    (https://rdf.bg/ifcdoc/CP64/exportModellingAsOWL.html)
+//		exportModellingAsOWL                                    (https://rdf.bg/ifcdoc/index.html?topic=exportModellingAsOWL&lang=CP64)
 //				SdaiModel				model								IN
 //				SdaiString				fileName							IN
 //
@@ -9663,10 +10697,10 @@ int_t			DECL STDC	initializeModellingInstanceEx(
 //
 //	This call is deprecated, please contact us if you use this call.
 //
-void			DECL STDC	exportModellingAsOWL(
-									SdaiModel				model,
-									SdaiString				fileName
-								);
+void						DECL STDC	exportModellingAsOWL(
+												SdaiModel				model,
+												SdaiString				fileName
+											);
 
 #ifdef __cplusplus
 	}
