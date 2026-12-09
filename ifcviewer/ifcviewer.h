@@ -8,6 +8,7 @@
 #endif
 
 #include "resource.h"       // main symbols
+#include "McpServer.h"
 
 
 // CifcviewerApp:
@@ -20,6 +21,7 @@ public:
 	CifcviewerApp();
 	~CifcviewerApp();
 
+	CMcpServer& GetMcpServer() { return m_mcpServer; }
 
 // Overrides
 public:
@@ -32,6 +34,9 @@ public:
 	DECLARE_MESSAGE_MAP()
 	afx_msg void OnViewFaces();
 	afx_msg void OnViewWireFrame();
+
+private:
+	CMcpServer m_mcpServer;
 };
 
 extern CifcviewerApp theApp;

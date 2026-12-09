@@ -99,6 +99,8 @@ BOOL CifcviewerApp::InitInstance()
 	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
 	LoadStdProfileSettings(4);  // Load standard INI file options (including MRU)
 
+	m_mcpServer.OnAppInit();
+
 
 	// Register the application's document templates.  Document templates
 	//  serve as the connection between documents, frame windows and views
@@ -153,6 +155,8 @@ BOOL CifcviewerApp::InitInstance()
 
 int CifcviewerApp::ExitInstance()
 {
+	m_mcpServer.OnAppExit();
+
 	//TODO: handle additional resources you may have added
 	AfxOleTerm(FALSE);
 
