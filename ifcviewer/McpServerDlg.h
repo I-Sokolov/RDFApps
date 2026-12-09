@@ -22,15 +22,23 @@ protected:
 
 	DECLARE_MESSAGE_MAP()
 	afx_msg void OnClickedEnable();
+	afx_msg void OnClickedFixed();
+	afx_msg void OnClickedApply();
 	afx_msg void OnClickedCopyUrl();
 	afx_msg void OnClickedCopyToken();
 
 private:
 	void UpdateControls();
+	void UpdateFixedControls();
+	bool ReadFixedSettings(CMcpServerSettings& settings);
+	void RestartServerIfRunning();
 	void CopyToClipboard(const CString& text);
 
 private:
 	CButton m_enable;
+	CButton m_fixed;
+	CEdit m_editPort;
+	CEdit m_editToken;
 	CString m_strPort;
 	CString m_strUrl;
 	CString m_strToken;

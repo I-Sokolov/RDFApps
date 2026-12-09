@@ -32,14 +32,51 @@ CMcpServer::~CMcpServer()
 	Stop();
 }
 
-bool CMcpServer::Start(CString& error)
+bool CMcpServerSettings::Validate(CString& error) const
+{
+	if (!fixed) {
+		return true;
+	}
+
+	if (port < 1 || port > 65535) {
+		error = L"The port must be a number from 1 to 65535.";
+		return false;
+	}
+
+	if (token.GetLength() < 16 || token.GetLength() > 256) {
+		error = L"The token must be 16 to 256 characters long.";
+		return false;
+	}
+
+	for (int i = 0; i < token.GetLength(); i++) {
+		if (token[i] < L'!' || token[i] > L'~') {
+			error = L"The token may contain only printable ASCII characters without spaces.";
+			return false;
+		}
+	}
+
+	return true;
+}
+
+bool CMcpServer::Start(const CMcpServerSettings& settings, CString& error)
 {
 	if (m_server) {
 		return true;
 	}
 
+	if (!settings.Validate(error)) {
+		return false;
+	}
+
+	// the token is validated to be ASCII
+	CStringA token(settings.token);
+
 	RDF_MCP_HttpOptions options = {};
 	options.structSize = sizeof(options);
+	if (settings.fixed) {
+		options.port = settings.port;
+		options.token = token;
+	}
 
 	auto res = RDF_MCP_HttpStart(RDF_MCP_API_VERSION, &options, &m_server);
 	if (res != RDF_MCP_OK) {

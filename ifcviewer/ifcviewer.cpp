@@ -23,6 +23,9 @@ extern	wchar_t	* ifcSchemaName_IFC2x3_TC1, * ifcSchemaName_IFC4x3;
 
 static LPCTSTR szMcpSection = _T("Settings");
 static LPCTSTR szMcpServerEnabled = _T("McpServerEnabled");
+static LPCTSTR szMcpServerFixed = _T("McpServerFixed");
+static LPCTSTR szMcpServerPort = _T("McpServerPort");
+static LPCTSTR szMcpServerToken = _T("McpServerToken");
 
 
 // CifcviewerApp
@@ -166,16 +169,31 @@ bool CifcviewerApp::EnableMcpServer(bool enable, CString& error)
 {
 	bool ok = true;
 
+	m_mcpServer.Stop();
+
 	if (enable) {
-		ok = m_mcpServer.Start(error);
-	}
-	else {
-		m_mcpServer.Stop();
+		ok = m_mcpServer.Start(GetMcpServerSettings(), error);
 	}
 
 	WriteProfileInt(szMcpSection, szMcpServerEnabled, (enable && ok) ? 1 : 0);
 
 	return ok;
+}
+
+CMcpServerSettings CifcviewerApp::GetMcpServerSettings()
+{
+	CMcpServerSettings settings;
+	settings.fixed = GetProfileInt(szMcpSection, szMcpServerFixed, 0) != 0;
+	settings.port = GetProfileInt(szMcpSection, szMcpServerPort, 0);
+	settings.token = GetProfileString(szMcpSection, szMcpServerToken, L"");
+	return settings;
+}
+
+void CifcviewerApp::SetMcpServerSettings(const CMcpServerSettings& settings)
+{
+	WriteProfileInt(szMcpSection, szMcpServerFixed, settings.fixed ? 1 : 0);
+	WriteProfileInt(szMcpSection, szMcpServerPort, settings.port);
+	WriteProfileString(szMcpSection, szMcpServerToken, settings.token);
 }
 
 int CifcviewerApp::ExitInstance()

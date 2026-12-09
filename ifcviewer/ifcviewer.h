@@ -23,8 +23,12 @@ public:
 
 	CMcpServer m_mcpServer;
 
-	// Starts or stops the embedded MCP server and saves the setting (off by default); on failure the setting is off
+	// Starts (restarts if running) or stops the embedded MCP server and saves the setting (off by default); on failure the setting is off
 	bool EnableMcpServer(bool enable, CString& error);
+
+	// Port and token settings of the embedded MCP server, a free port and a generated token by default
+	CMcpServerSettings GetMcpServerSettings();
+	void SetMcpServerSettings(const CMcpServerSettings& settings);
 
 
 // Overrides
