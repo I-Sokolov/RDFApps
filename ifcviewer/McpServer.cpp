@@ -7,6 +7,13 @@
 #endif
 
 
+// Application profile
+static LPCTSTR szSection = _T("McpSettings");
+static LPCTSTR szEnabled = _T("ServerEnabled");
+static LPCTSTR szFixed = _T("ServerFixed");
+static LPCTSTR szPort = _T("ServerPort");
+static LPCTSTR szToken = _T("ServerToken");
+
 typedef RDF_MCP_Result(RDF_MCP_CALL* GetStringFn)(RDF_MCP_HttpServerHandle, char*, size_t, size_t*);
 
 static CString GetString(GetStringFn fn, RDF_MCP_HttpServerHandle server)
@@ -85,6 +92,83 @@ bool CMcpServer::Start(const CMcpServerSettings& settings, CString& error)
 		return false;
 	}
 
+	return true;
+}
+
+void CMcpServer::OnAppInit()
+{
+	if (AfxGetApp()->GetProfileInt(szSection, szEnabled, 0)) {
+		CString error;
+		if (!Enable(true, error)) {
+			AfxMessageBox(error, MB_ICONWARNING);
+		}
+	}
+}
+
+void CMcpServer::OnAppExit()
+{
+	Stop();
+}
+
+bool CMcpServer::Enable(bool enable, CString& error)
+{
+	bool ok = true;
+
+	Stop();
+
+	if (enable) {
+		ok = Start(LoadSettings(), error);
+	}
+
+	AfxGetApp()->WriteProfileInt(szSection, szEnabled, (enable && ok) ? 1 : 0);
+
+	return ok;
+}
+
+CMcpServerSettings CMcpServer::LoadSettings() const
+{
+	auto app = AfxGetApp();
+
+	CMcpServerSettings settings;
+	settings.fixed = app->GetProfileInt(szSection, szFixed, 0) != 0;
+	settings.port = app->GetProfileInt(szSection, szPort, 0);
+	settings.token = app->GetProfileString(szSection, szToken, L"");
+	return settings;
+}
+
+void CMcpServer::SaveSettings(const CMcpServerSettings& settings) const
+{
+	auto app = AfxGetApp();
+
+	app->WriteProfileInt(szSection, szFixed, settings.fixed ? 1 : 0);
+	app->WriteProfileInt(szSection, szPort, settings.port);
+	app->WriteProfileString(szSection, szToken, settings.token);
+}
+
+bool CMcpServer::CreateMissingSettings(CString& error) const
+{
+	auto settings = LoadSettings();
+	if (settings.port != 0 && !settings.token.IsEmpty()) {
+		return true;
+	}
+
+	CMcpServer temporary;
+	const CMcpServer* source = this;
+	if (!IsRunning()) {
+		if (!temporary.Start(CMcpServerSettings(), error)) {
+			return false;
+		}
+		source = &temporary;
+	}
+
+	if (settings.port == 0) {
+		settings.port = source->GetPort();
+	}
+	if (settings.token.IsEmpty()) {
+		settings.token = source->GetToken();
+	}
+
+	SaveSettings(settings);
 	return true;
 }
 

@@ -21,12 +21,6 @@
 
 extern	wchar_t	* ifcSchemaName_IFC2x3_TC1, * ifcSchemaName_IFC4x3;
 
-static LPCTSTR szMcpSection = _T("Settings");
-static LPCTSTR szMcpServerEnabled = _T("McpServerEnabled");
-static LPCTSTR szMcpServerFixed = _T("McpServerFixed");
-static LPCTSTR szMcpServerPort = _T("McpServerPort");
-static LPCTSTR szMcpServerToken = _T("McpServerToken");
-
 
 // CifcviewerApp
 
@@ -105,13 +99,7 @@ BOOL CifcviewerApp::InitInstance()
 	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
 	LoadStdProfileSettings(4);  // Load standard INI file options (including MRU)
 
-	// The embedded MCP server is off unless the user enabled it
-	if (GetProfileInt(szMcpSection, szMcpServerEnabled, 0)) {
-		CString error;
-		if (!EnableMcpServer(true, error)) {
-			AfxMessageBox(error, MB_ICONWARNING);
-		}
-	}
+	m_mcpServer.OnAppInit();
 
 
 	// Register the application's document templates.  Document templates
@@ -165,40 +153,9 @@ BOOL CifcviewerApp::InitInstance()
 	return TRUE;
 }
 
-bool CifcviewerApp::EnableMcpServer(bool enable, CString& error)
-{
-	bool ok = true;
-
-	m_mcpServer.Stop();
-
-	if (enable) {
-		ok = m_mcpServer.Start(GetMcpServerSettings(), error);
-	}
-
-	WriteProfileInt(szMcpSection, szMcpServerEnabled, (enable && ok) ? 1 : 0);
-
-	return ok;
-}
-
-CMcpServerSettings CifcviewerApp::GetMcpServerSettings()
-{
-	CMcpServerSettings settings;
-	settings.fixed = GetProfileInt(szMcpSection, szMcpServerFixed, 0) != 0;
-	settings.port = GetProfileInt(szMcpSection, szMcpServerPort, 0);
-	settings.token = GetProfileString(szMcpSection, szMcpServerToken, L"");
-	return settings;
-}
-
-void CifcviewerApp::SetMcpServerSettings(const CMcpServerSettings& settings)
-{
-	WriteProfileInt(szMcpSection, szMcpServerFixed, settings.fixed ? 1 : 0);
-	WriteProfileInt(szMcpSection, szMcpServerPort, settings.port);
-	WriteProfileString(szMcpSection, szMcpServerToken, settings.token);
-}
-
 int CifcviewerApp::ExitInstance()
 {
-	m_mcpServer.Stop();
+	m_mcpServer.OnAppExit();
 
 	//TODO: handle additional resources you may have added
 	AfxOleTerm(FALSE);

@@ -56,9 +56,9 @@ BOOL CMcpServerDlg::OnInitDialog()
 
 void CMcpServerDlg::UpdateControls()
 {
-	auto& server = theApp.m_mcpServer;
+	auto& server = theApp.GetMcpServer();
 	bool running = server.IsRunning();
-	auto settings = theApp.GetMcpServerSettings();
+	auto settings = server.LoadSettings();
 
 	m_enable.SetCheck(running);
 	m_fixed.SetCheck(settings.fixed);
@@ -129,11 +129,11 @@ void CMcpServerDlg::OnClickedEnable()
 			m_enable.SetCheck(FALSE);
 			return;
 		}
-		theApp.SetMcpServerSettings(settings);
+		theApp.GetMcpServer().SaveSettings(settings);
 	}
 
 	CString error;
-	if (!theApp.EnableMcpServer(enable, error)) {
+	if (!theApp.GetMcpServer().Enable(enable, error)) {
 		AfxMessageBox(error, MB_ICONSTOP);
 	}
 
@@ -142,7 +142,7 @@ void CMcpServerDlg::OnClickedEnable()
 
 void CMcpServerDlg::OnClickedFixed()
 {
-	auto settings = theApp.GetMcpServerSettings();
+	auto& server = theApp.GetMcpServer();
 
 	if (m_fixed.GetCheck()) {
 		const wchar_t* warning =
@@ -156,31 +156,14 @@ void CMcpServerDlg::OnClickedFixed()
 			return;
 		}
 
-		// Values missing in the profile are taken from the running server or, if it is off, from a temporary one
-		// that gets a free port and a generated token; values saved earlier are kept
-		if (settings.port == 0 || settings.token.IsEmpty()) {
-			CMcpServer temporary;
-			CMcpServer* source = &theApp.m_mcpServer;
-			CString error;
-			if (!source->IsRunning()) {
-				source = &temporary;
-				if (!temporary.Start(CMcpServerSettings(), error)) {
-					AfxMessageBox(error, MB_ICONSTOP);
-					m_fixed.SetCheck(FALSE);
-					return;
-				}
-			}
-
-			if (settings.port == 0) {
-				settings.port = source->GetPort();
-			}
-			if (settings.token.IsEmpty()) {
-				settings.token = source->GetToken();
-			}
-
-			theApp.SetMcpServerSettings(settings);
+		CString error;
+		if (!server.CreateMissingSettings(error)) {
+			AfxMessageBox(error, MB_ICONSTOP);
+			m_fixed.SetCheck(FALSE);
+			return;
 		}
 
+		auto settings = server.LoadSettings();
 		m_strPort.Format(L"%u", settings.port);
 		m_strToken = settings.token;
 		UpdateData(FALSE);
@@ -188,8 +171,9 @@ void CMcpServerDlg::OnClickedFixed()
 		UpdateFixedControls();
 	}
 	else {
+		auto settings = server.LoadSettings();
 		settings.fixed = false;
-		theApp.SetMcpServerSettings(settings);
+		server.SaveSettings(settings);
 		RestartServerIfRunning();
 		UpdateControls();
 	}
@@ -202,16 +186,17 @@ void CMcpServerDlg::OnClickedApply()
 		return;
 	}
 
-	theApp.SetMcpServerSettings(settings);
+	theApp.GetMcpServer().SaveSettings(settings);
 	RestartServerIfRunning();
 	UpdateControls();
 }
 
 void CMcpServerDlg::RestartServerIfRunning()
 {
-	if (theApp.m_mcpServer.IsRunning()) {
+	auto& server = theApp.GetMcpServer();
+	if (server.IsRunning()) {
 		CString error;
-		if (!theApp.EnableMcpServer(true, error)) {
+		if (!server.Enable(true, error)) {
 			AfxMessageBox(error, MB_ICONSTOP);
 		}
 	}

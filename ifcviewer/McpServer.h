@@ -23,18 +23,32 @@ public:
 	CMcpServer(const CMcpServer&) = delete;
 	CMcpServer& operator=(const CMcpServer&) = delete;
 
-	// Starts listening on 127.0.0.1 with the fixed port and token or, if not fixed, on a free port with a generated token;
-	// returns false and the reason in error on failure
-	bool Start(const CMcpServerSettings& settings, CString& error);
+	// Call from the application InitInstance / ExitInstance; the server is off unless the user enabled it
+	void OnAppInit();
+	void OnAppExit();
 
-	// Stops listening, waits for requests in progress; does nothing when not running
-	void Stop();
+	// Starts (restarts if running) or stops the server and saves the setting (off by default); on failure the setting is off.
+	// Listens on 127.0.0.1 with the fixed port and token or, if not fixed, on a free port with a generated token;
+	// returns false and the reason in error on failure
+	bool Enable(bool enable, CString& error);
 
 	bool IsRunning() const { return m_server != nullptr; }
 
 	UINT    GetPort() const;
 	CString GetUrl() const;
 	CString GetToken() const;
+
+	// Port and token settings in the application profile
+	CMcpServerSettings LoadSettings() const;
+	void SaveSettings(const CMcpServerSettings& settings) const;
+
+	// Fills port and token that are not in the profile with the values of the running server or, if it is off,
+	// with a free port and a generated token; the values saved earlier are kept
+	bool CreateMissingSettings(CString& error) const;
+
+private:
+	bool Start(const CMcpServerSettings& settings, CString& error);
+	void Stop();
 
 private:
 	RDF_MCP_HttpServer* m_server = nullptr;

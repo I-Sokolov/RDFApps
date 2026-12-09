@@ -21,15 +21,7 @@ public:
 	CifcviewerApp();
 	~CifcviewerApp();
 
-	CMcpServer m_mcpServer;
-
-	// Starts (restarts if running) or stops the embedded MCP server and saves the setting (off by default); on failure the setting is off
-	bool EnableMcpServer(bool enable, CString& error);
-
-	// Port and token settings of the embedded MCP server, a free port and a generated token by default
-	CMcpServerSettings GetMcpServerSettings();
-	void SetMcpServerSettings(const CMcpServerSettings& settings);
-
+	CMcpServer& GetMcpServer() { return m_mcpServer; }
 
 // Overrides
 public:
@@ -42,6 +34,9 @@ public:
 	DECLARE_MESSAGE_MAP()
 	afx_msg void OnViewFaces();
 	afx_msg void OnViewWireFrame();
+
+private:
+	CMcpServer m_mcpServer;
 };
 
 extern CifcviewerApp theApp;
