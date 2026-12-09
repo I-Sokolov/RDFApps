@@ -21,6 +21,9 @@
 
 extern	wchar_t	* ifcSchemaName_IFC2x3_TC1, * ifcSchemaName_IFC4x3;
 
+static LPCTSTR szMcpSection = _T("Settings");
+static LPCTSTR szMcpServerEnabled = _T("McpServerEnabled");
+
 
 // CifcviewerApp
 
@@ -99,6 +102,14 @@ BOOL CifcviewerApp::InitInstance()
 	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
 	LoadStdProfileSettings(4);  // Load standard INI file options (including MRU)
 
+	// The embedded MCP server is off unless the user enabled it
+	if (GetProfileInt(szMcpSection, szMcpServerEnabled, 0)) {
+		CString error;
+		if (!EnableMcpServer(true, error)) {
+			AfxMessageBox(error, MB_ICONWARNING);
+		}
+	}
+
 
 	// Register the application's document templates.  Document templates
 	//  serve as the connection between documents, frame windows and views
@@ -151,8 +162,26 @@ BOOL CifcviewerApp::InitInstance()
 	return TRUE;
 }
 
+bool CifcviewerApp::EnableMcpServer(bool enable, CString& error)
+{
+	bool ok = true;
+
+	if (enable) {
+		ok = m_mcpServer.Start(error);
+	}
+	else {
+		m_mcpServer.Stop();
+	}
+
+	WriteProfileInt(szMcpSection, szMcpServerEnabled, (enable && ok) ? 1 : 0);
+
+	return ok;
+}
+
 int CifcviewerApp::ExitInstance()
 {
+	m_mcpServer.Stop();
+
 	//TODO: handle additional resources you may have added
 	AfxOleTerm(FALSE);
 

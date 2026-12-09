@@ -7,6 +7,7 @@
 #include "InstanceInfoPane.h"
 #include "ifcviewerDoc.h"
 #include "IDSCheckDlg.h"
+#include "McpServerDlg.h"
 
 
 #ifdef _DEBUG
@@ -108,6 +109,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 	ON_UPDATE_COMMAND_UI(ID_VIEW_MODELCHECKER, &CMainFrame::OnUpdateViewModelChecker)
 	ON_COMMAND(ID_VIEW_IDSCHECKER, &CMainFrame::OnViewIDSChecker)
 	ON_COMMAND(ID_VIEW_PSDCHECKER, &CMainFrame::OnViewPSDChecker)
+	ON_COMMAND(ID_VIEW_MCPSERVER, &CMainFrame::OnViewMcpServer)
 END_MESSAGE_MAP()
 
 static UINT indicators[] =
@@ -658,6 +660,12 @@ void CMainFrame::OnViewIDSChecker()
 void CMainFrame::OnViewPSDChecker()
 {
 	CIDSCheckDlg dlg (CIDSCheckDlg::Check::PSD);
+	dlg.DoModal();
+}
+
+void CMainFrame::OnViewMcpServer()
+{
+	CMcpServerDlg dlg;
 	dlg.DoModal();
 }
 

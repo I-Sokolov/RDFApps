@@ -8,6 +8,7 @@
 #endif
 
 #include "resource.h"       // main symbols
+#include "McpServer.h"
 
 
 // CifcviewerApp:
@@ -19,6 +20,11 @@ class CifcviewerApp : public CWinApp
 public:
 	CifcviewerApp();
 	~CifcviewerApp();
+
+	CMcpServer m_mcpServer;
+
+	// Starts or stops the embedded MCP server and saves the setting (off by default); on failure the setting is off
+	bool EnableMcpServer(bool enable, CString& error);
 
 
 // Overrides

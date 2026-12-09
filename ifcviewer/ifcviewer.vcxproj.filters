@@ -203,6 +203,12 @@
     <ClInclude Include="IDSCheckDlg.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="McpServer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="McpServerDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\PSDChecker\PSDChecker.h">
       <Filter>Checkers</Filter>
     </ClInclude>
@@ -305,6 +311,12 @@
       <Filter>Checkers</Filter>
     </ClCompile>
     <ClCompile Include="IDSCheckDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="McpServer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="McpServerDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\PSDChecker\PSDChecker.cpp">
