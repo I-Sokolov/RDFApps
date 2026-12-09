@@ -156,14 +156,34 @@ void CMcpServerDlg::OnClickedFixed()
 			return;
 		}
 
-		// start from the values of the running server
-		UpdateData(TRUE);
-		auto& server = theApp.m_mcpServer;
-		if (m_strPort.IsEmpty() && m_strToken.IsEmpty() && server.IsRunning()) {
-			m_strPort.Format(L"%u", server.GetPort());
-			m_strToken = server.GetToken();
-			UpdateData(FALSE);
+		// Values missing in the profile are taken from the running server or, if it is off, from a temporary one
+		// that gets a free port and a generated token; values saved earlier are kept
+		if (settings.port == 0 || settings.token.IsEmpty()) {
+			CMcpServer temporary;
+			CMcpServer* source = &theApp.m_mcpServer;
+			CString error;
+			if (!source->IsRunning()) {
+				source = &temporary;
+				if (!temporary.Start(CMcpServerSettings(), error)) {
+					AfxMessageBox(error, MB_ICONSTOP);
+					m_fixed.SetCheck(FALSE);
+					return;
+				}
+			}
+
+			if (settings.port == 0) {
+				settings.port = source->GetPort();
+			}
+			if (settings.token.IsEmpty()) {
+				settings.token = source->GetToken();
+			}
+
+			theApp.SetMcpServerSettings(settings);
 		}
+
+		m_strPort.Format(L"%u", settings.port);
+		m_strToken = settings.token;
+		UpdateData(FALSE);
 
 		UpdateFixedControls();
 	}
