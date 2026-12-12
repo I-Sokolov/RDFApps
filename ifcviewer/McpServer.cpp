@@ -85,6 +85,7 @@ bool CMcpServer::Start(const CMcpServerSettings& settings, CString& error)
 		options.token = token;
 	}
 
+	RDF_MCP_EnableToolset("SDAI");
 	auto res = RDF_MCP_HttpStart(RDF_MCP_API_VERSION, &options, &m_server);
 	if (res != RDF_MCP_OK) {
 		m_server = nullptr;

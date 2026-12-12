@@ -300,7 +300,7 @@ namespace RDF
 		{
 			IntPtr dateTimeStamp = IntPtr.Zero;
 			GetDateTime(model, out dateTimeStamp);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(dateTimeStamp);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(dateTimeStamp) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -315,7 +315,7 @@ namespace RDF
 		{
 			IntPtr dateTimeStamp = IntPtr.Zero;
 			GetDateTimeW(model, out dateTimeStamp);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(dateTimeStamp);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(dateTimeStamp) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -330,7 +330,7 @@ namespace RDF
 		{
 			IntPtr libraryIdentifier = IntPtr.Zero;
 			GetLibraryIdentifier(out libraryIdentifier);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(libraryIdentifier);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(libraryIdentifier) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -345,7 +345,7 @@ namespace RDF
 		{
 			IntPtr libraryIdentifier = IntPtr.Zero;
 			GetLibraryIdentifierW(out libraryIdentifier);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(libraryIdentifier);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(libraryIdentifier) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -360,7 +360,7 @@ namespace RDF
 		{
 			IntPtr schemaName = IntPtr.Zero;
 			GetSchemaName(model, out schemaName);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(schemaName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(schemaName) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -375,7 +375,7 @@ namespace RDF
 		{
 			IntPtr schemaName = IntPtr.Zero;
 			GetSchemaNameW(model, out schemaName);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(schemaName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(schemaName) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -1144,8 +1144,8 @@ namespace RDF
 
 			engiGetScriptText(declaration, out labelIntPtr, out textIntPtr);
 
-			label = marshalPtrToString(sdaiEXPRESSSTRING, labelIntPtr);
-			text = marshalPtrToString(sdaiEXPRESSSTRING, textIntPtr);
+			label = marshalPtrToString(sdaiEXPRESSSTRING, labelIntPtr) ?? string.Empty;
+			text = marshalPtrToString(sdaiEXPRESSSTRING, textIntPtr) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -1168,7 +1168,7 @@ namespace RDF
 
 		public static int_t engiEvaluateScriptExpression(int_t model, int_t instance, int_t expression, int_t valueType, out string value)
 		{
-			value = null;
+			value = string.Empty;
 			valueType = getStringType(valueType);
 			if (valueType != 0)
 			{
@@ -1176,7 +1176,7 @@ namespace RDF
 				var ret = engiEvaluateScriptExpression(model, instance, expression, valueType, out ptr);
 				if (ret != 0 && ptr != IntPtr.Zero)
 				{
-					value = marshalPtrToString(valueType, ptr);
+					value = marshalPtrToString(valueType, ptr) ?? string.Empty;
 					return ret;
 				}
 			}
@@ -1293,7 +1293,7 @@ namespace RDF
 		{
 			IntPtr entityName = IntPtr.Zero;
 			engiGetEntityName(entity, sdaiSTRING, out entityName);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(entityName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(entityName) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -1458,9 +1458,9 @@ namespace RDF
 			IntPtr domainName = IntPtr.Zero;
 
 			if (IntPtr.Zero != engiGetAttrDomainName(attribute, out domainName))
-				return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(domainName);
+				return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(domainName) ?? string.Empty;
 			else
-				return null;
+				return string.Empty;
 		}
 
 		/// <summary>
@@ -1487,14 +1487,14 @@ namespace RDF
 		{
 			IntPtr domainName = IntPtr.Zero;
 			engiGetAttrDomainNameBN(entity, attributeName, out domainName);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(domainName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(domainName) ?? string.Empty;
 		}
 
 		public static string engiGetAttrDomainNameBN(int_t entity, byte[] attributeName)
 		{
 			IntPtr domainName = IntPtr.Zero;
 			engiGetAttrDomainNameBN(entity, attributeName, out domainName);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(domainName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(domainName) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -1536,7 +1536,7 @@ namespace RDF
 		{
 			IntPtr enumerationValue = IntPtr.Zero;
 			engiGetEnumerationValue(attribute, index, sdaiSTRING, out enumerationValue);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(enumerationValue);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(enumerationValue) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -1572,11 +1572,11 @@ namespace RDF
 
 		public static int_t engiGetEntityUniqueRuleByIterator(int_t entity, int_t prev, out string label)
 		{
-			label = null;
+			label = string.Empty;
 			IntPtr ptr = IntPtr.Zero;
 			var next = engiGetEntityUniqueRuleByIterator(entity, prev, out ptr);
 			if (next != 0)
-				label = marshalPtrToString(sdaiEXPRESSSTRING, ptr);
+				label = marshalPtrToString(sdaiEXPRESSSTRING, ptr) ?? string.Empty;
 			return next;
 		}
 
@@ -1595,14 +1595,14 @@ namespace RDF
 
 		public static string engiGetEntityUniqueRuleAttributeByIterator(int_t rule, string prev, out string domain)
 		{
-			domain = null;
+			domain = string.Empty;
 			IntPtr domainIntPtr = IntPtr.Zero;
 			IntPtr ret = engiGetEntityUniqueRuleAttributeByIterator(rule, prev, out domainIntPtr);
 			if (ret != IntPtr.Zero)
 			{
-				domain = marshalPtrToString(sdaiEXPRESSSTRING, domainIntPtr);
+				domain = marshalPtrToString(sdaiEXPRESSSTRING, domainIntPtr) ?? string.Empty;
 			}
-			return marshalPtrToString(sdaiEXPRESSSTRING, ret);
+			return marshalPtrToString(sdaiEXPRESSSTRING, ret) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -1620,11 +1620,11 @@ namespace RDF
 
 		public static int_t engiGetEntityWhereRuleByIterator(int_t declaration, int_t prev, out string label)
 		{
-			label = null;
+			label = string.Empty;
 			IntPtr ptr = IntPtr.Zero;
 			var next = engiGetEntityWhereRuleByIterator(declaration, prev, out ptr);
 			if (next != 0)
-				label = marshalPtrToString(sdaiEXPRESSSTRING, ptr);
+				label = marshalPtrToString(sdaiEXPRESSSTRING, ptr) ?? string.Empty;
 			return next;
 		}
 
@@ -1756,7 +1756,7 @@ namespace RDF
 
 		public static int_t sdaiGetADBValue(int_t ADB, int_t valueType, out string value)
 		{
-			value = null;
+			value = string.Empty;
 			valueType = getStringType(valueType);
 			if (valueType != 0)
 			{
@@ -1764,7 +1764,7 @@ namespace RDF
 				var ret = sdaiGetADBValue(ADB, valueType, out ptr);
 				if (ret != 0 && ptr != IntPtr.Zero)
 				{
-					value = marshalPtrToString(valueType, ptr);
+					value = marshalPtrToString(valueType, ptr) ?? string.Empty;
 					return ret;
 				}
 			}
@@ -2003,7 +2003,7 @@ namespace RDF
 
 		public static int_t sdaiGetAggrByIndex(int_t aggregate, int_t index, int_t valueType, out string value)
 		{
-			value = null;
+			value = string.Empty;
 			valueType = getStringType(valueType);
 			if (valueType != 0)
 			{
@@ -2011,7 +2011,7 @@ namespace RDF
 				var ret = sdaiGetAggrByIndex(aggregate, index, valueType, out ptr);
 				if (ret != 0 && ptr != IntPtr.Zero)
 				{
-					value = marshalPtrToString(valueType, ptr);
+					value = marshalPtrToString(valueType, ptr) ?? string.Empty;
 					return ret;
 				}
 			}
@@ -2250,7 +2250,7 @@ namespace RDF
 
 		public static int_t sdaiGetAttr(int_t instance, int_t attribute, int_t valueType, out string value)
 		{
-			value = null;
+			value = string.Empty;
 			valueType = getStringType(valueType);
 			if (valueType != 0)
 			{
@@ -2258,7 +2258,7 @@ namespace RDF
 				var ret = sdaiGetAttr(instance, attribute, valueType, out ptr);
 				if (ret != 0 && ptr != IntPtr.Zero)
 				{
-					value = marshalPtrToString(valueType, ptr);
+					value = marshalPtrToString(valueType, ptr) ?? string.Empty;
 					return ret;
 				}
 			}
@@ -2398,7 +2398,7 @@ namespace RDF
 
 		public static int_t sdaiGetAttrBN(int_t instance, string attributeName, int_t valueType, out string value)
 		{
-			value = null;
+			value = string.Empty;
 			valueType = getStringType(valueType);
 			if (valueType != 0)
 			{
@@ -2406,7 +2406,7 @@ namespace RDF
 				var ret = sdaiGetAttrBN(instance, attributeName, valueType, out ptr);
 				if (ret != 0 && ptr != IntPtr.Zero)
 				{
-					value = marshalPtrToString(valueType, ptr);
+					value = marshalPtrToString(valueType, ptr) ?? string.Empty;
 					return ret;
 				}
 			}
@@ -2533,7 +2533,7 @@ namespace RDF
 		{
 			IntPtr nameIntPtr = IntPtr.Zero;
 			engiGetAttrTraits(attribute, out nameIntPtr, out definingEntity, out isExplicit, out isInverse, out attrType, out domainEntity, out aggregationDefinition, out isOptional);
-			name = marshalPtrToString(sdaiEXPRESSSTRING, nameIntPtr);
+			name = marshalPtrToString(sdaiEXPRESSSTRING, nameIntPtr) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -2547,14 +2547,14 @@ namespace RDF
 		public static string engiGetAttrName(int_t attribute, int_t valueType, out IntPtr attributeName)
 		{
 			IntPtr ptr = engiGetAttrNamePtr(attribute, valueType, out attributeName);
-			return marshalPtrToString(sdaiEXPRESSSTRING, ptr);
+			return marshalPtrToString(sdaiEXPRESSSTRING, ptr) ?? string.Empty;
 		}
 
 		public static string engiGetAttrName(int_t attribute)
 		{
 			IntPtr attributeName = IntPtr.Zero;
 			engiGetAttrName(attribute, sdaiSTRING, out attributeName);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(attributeName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(attributeName) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -4844,7 +4844,7 @@ namespace RDF
 		{
 			IntPtr XMLID = IntPtr.Zero;
 			internalGetXMLID(instance, out XMLID);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(XMLID);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(XMLID) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -5090,7 +5090,7 @@ namespace RDF
 
 		public static int_t sdaiGetAggrByIterator(int_t iterator, int_t valueType, out string value)
 		{
-			value = null;
+			value = string.Empty;
 			valueType = getStringType(valueType);
 			if (valueType != 0)
 			{
@@ -5098,7 +5098,7 @@ namespace RDF
 				var ret = sdaiGetAggrByIterator(iterator, valueType, out ptr);
 				if (ret != 0 && ptr != IntPtr.Zero)
 				{
-					value = marshalPtrToString(valueType, ptr);
+					value = marshalPtrToString(valueType, ptr) ?? string.Empty;
 					return ret;
 				}
 			}
@@ -5785,7 +5785,7 @@ namespace RDF
 
 		public static int_t engiGetAggrElement(int_t aggregate, int_t index, int_t valueType, out string value)
 		{
-			value = null;
+			value = string.Empty;
 			valueType = getStringType(valueType);
 			if (valueType != 0)
 			{
@@ -5793,7 +5793,7 @@ namespace RDF
 				var ret = engiGetAggrElement(aggregate, index, valueType, out ptr);
 				if (ret != 0 && ptr != IntPtr.Zero)
 				{
-					value = marshalPtrToString(valueType, ptr);
+					value = marshalPtrToString(valueType, ptr) ?? string.Empty;
 					return ret;
 				}
 			}
@@ -5825,7 +5825,7 @@ namespace RDF
 
 			sdaiGetADBTypePathx(ADB, typeNameNumber, out path);
 
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(path);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(path) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -5970,7 +5970,7 @@ namespace RDF
 
 			engiGetAttrNameByIndex(entity, index, sdaiSTRING, out attributeName);
 
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(attributeName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(attributeName) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -6202,7 +6202,7 @@ namespace RDF
 		public static string validateGetDescriptionString(int_t issue)
 		{
 			IntPtr descr = validateGetDescription(issue);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(descr);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(descr) ?? string.Empty;
 		}
 
 		//
@@ -6327,16 +6327,16 @@ namespace RDF
 		{
 			if (ptr == IntPtr.Zero)
 			{
-				return null;
+				return string.Empty;
 			}
 
 		    switch (valueType)
 		    {
 				case sdaiUNICODE:
-					return Marshal.PtrToStringUni(ptr);
+					return Marshal.PtrToStringUni(ptr) ?? string.Empty;
 
 				case sdaiEXPRESSSTRING:
-					return Marshal.PtrToStringAnsi(ptr);
+					return Marshal.PtrToStringAnsi(ptr) ?? string.Empty;
 
 				case sdaiENUM:
 				case sdaiLOGICAL:
@@ -6344,19 +6344,19 @@ namespace RDF
 					{
 						var unicode = getStringUnicode();
 						if (unicode == 0)
-							return Marshal.PtrToStringAnsi(ptr);
+							return Marshal.PtrToStringAnsi(ptr) ?? string.Empty;
 						else if (unicode == 1 || unicode == 2)
-							return Marshal.PtrToStringUni(ptr);
+							return Marshal.PtrToStringUni(ptr) ?? string.Empty;
 					}
 					break;
 		    }
-		    return null;
+		    return string.Empty;
 		}
 
 		/// <summary>
 		/// 
 		/// </summary>
-		private static byte[] stringToBytes(int_t valueType, string value)
+		private static byte[]? stringToBytes(int_t valueType, string value)
 		{
 			switch (valueType)
 			{
@@ -6552,7 +6552,7 @@ namespace RDF
 		{
 			IntPtr fileName = IntPtr.Zero;
 			GetAssertionFile(out fileName);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(fileName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(fileName) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -6568,7 +6568,7 @@ namespace RDF
 		{
 			IntPtr fileName = IntPtr.Zero;
 			GetAssertionFileW(out fileName);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(fileName);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(fileName) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -7723,7 +7723,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfClass(owlClass, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -7738,7 +7738,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfClassW(owlClass, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -7756,7 +7756,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfClassEx(model, owlClass, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -7774,7 +7774,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfClassWEx(model, owlClass, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8190,7 +8190,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfProperty(rdfProperty, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8205,7 +8205,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfPropertyW(rdfProperty, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8220,7 +8220,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfPropertyEx(model, rdfProperty, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8235,7 +8235,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfPropertyWEx(model, rdfProperty, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8348,7 +8348,7 @@ namespace RDF
 
 		public static Int64 CreateInstance(Int64 owlClass)
 		{
-			string name = (string) null;
+			string name = string.Empty;
 			return CreateInstance(owlClass, name);
 		}
 
@@ -8366,7 +8366,7 @@ namespace RDF
 
 		public static Int64 CreateInstanceW(Int64 owlClass)
 		{
-			string name = (string) null;
+			string name = string.Empty;
 			return CreateInstanceW(owlClass, name);
 		}
 
@@ -8384,7 +8384,7 @@ namespace RDF
 
 		public static Int64 CreateInstanceEx(Int64 model, Int64 owlClass)
 		{
-			string name = (string) null;
+			string name = string.Empty;
 			return CreateInstanceEx(model, owlClass, name);
 		}
 
@@ -8402,7 +8402,7 @@ namespace RDF
 
 		public static Int64 CreateInstanceWEx(Int64 model, Int64 owlClass)
 		{
-			string name = (string) null;
+			string name = string.Empty;
 			return CreateInstanceWEx(model, owlClass, name);
 		}
 
@@ -8703,7 +8703,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfInstance(owlInstance, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8718,7 +8718,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfInstanceW(owlInstance, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8733,7 +8733,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfInstanceEx(model, owlInstance, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringAnsi(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8748,7 +8748,7 @@ namespace RDF
 		{
 			IntPtr name = IntPtr.Zero;
 			GetNameOfInstanceWEx(model, owlInstance, out name);
-			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name);
+			return System.Runtime.InteropServices.Marshal.PtrToStringUni(name) ?? string.Empty;
 		}
 
 		/// <summary>
@@ -8918,7 +8918,7 @@ namespace RDF
 		public static extern Int64 GetDatatypeProperty(Int64 rdfsResource, Int64 owlDatatypeProperty, out IntPtr values, out Int64 card);
 
 		[return: MarshalAs(UnmanagedType.U1)]
-		public static bool[] GetDatatypeProperty_inBool(Int64 rdfsResource, Int64 owlDatatypeProperty)
+		public static bool[]? GetDatatypeProperty_inBool(Int64 rdfsResource, Int64 owlDatatypeProperty)
 		{
 			System.Diagnostics.Debug.Assert(GetPropertyType(owlDatatypeProperty) == DATATYPEPROPERTY_TYPE_BOOLEAN);
 
@@ -8940,7 +8940,7 @@ namespace RDF
 			return null;
 		}
 
-		public static byte[] GetDatatypeProperty_inByte(Int64 rdfsResource, Int64 owlDatatypeProperty)
+		public static byte[]? GetDatatypeProperty_inByte(Int64 rdfsResource, Int64 owlDatatypeProperty)
 		{
 			System.Diagnostics.Debug.Assert(GetPropertyType(owlDatatypeProperty) == DATATYPEPROPERTY_TYPE_BYTE);
 
@@ -8958,7 +8958,7 @@ namespace RDF
 			return null;
 		}
 
-		public static Int64[] GetDatatypeProperty_inInt64(Int64 rdfsResource, Int64 owlDatatypeProperty)
+		public static Int64[]? GetDatatypeProperty_inInt64(Int64 rdfsResource, Int64 owlDatatypeProperty)
 		{
 			System.Diagnostics.Debug.Assert(GetPropertyType(owlDatatypeProperty) == DATATYPEPROPERTY_TYPE_INTEGER);
 
@@ -8976,7 +8976,7 @@ namespace RDF
 			return null;
 		}
 
-		public static double[] GetDatatypeProperty_inDouble(Int64 rdfsResource, Int64 owlDatatypeProperty)
+		public static double[]? GetDatatypeProperty_inDouble(Int64 rdfsResource, Int64 owlDatatypeProperty)
 		{
 			System.Diagnostics.Debug.Assert(GetPropertyType(owlDatatypeProperty) == DATATYPEPROPERTY_TYPE_DOUBLE);
 
@@ -8994,7 +8994,7 @@ namespace RDF
 			return null;
 		}
 
-		public static string[] GetDatatypeProperty_inString(Int64 rdfsResource, Int64 owlDatatypeProperty)
+		public static string[]? GetDatatypeProperty_inString(Int64 rdfsResource, Int64 owlDatatypeProperty)
 		{
 			System.Diagnostics.Debug.Assert(GetPropertyType(owlDatatypeProperty) == DATATYPEPROPERTY_TYPE_CHAR);
 
@@ -9010,7 +9010,7 @@ namespace RDF
 				string[] values = new string[card];
 				for (int i = 0; i < (int) card; i++)
 				{
-					values[i] = System.Runtime.InteropServices.Marshal.PtrToStringAnsi(valuesRef[i]);
+					values[i] = System.Runtime.InteropServices.Marshal.PtrToStringAnsi(valuesRef[i]) ?? string.Empty;
 				}
 
 				return values;
@@ -9104,7 +9104,7 @@ namespace RDF
 		[DllImport(libengine, EntryPoint = "GetObjectProperty")]
 		public static extern Int64 GetObjectProperty(Int64 rdfsResource, Int64 owlObjectProperty, out IntPtr values, out Int64 card);
 
-		public static Int64[] GetObjectProperty(Int64 rdfsResource, Int64 owlObjectProperty)
+		public static Int64[]? GetObjectProperty(Int64 rdfsResource, Int64 owlObjectProperty)
 		{
 			System.Diagnostics.Debug.Assert(GetPropertyType(owlObjectProperty) == OBJECTPROPERTY_TYPE);
 
@@ -9673,10 +9673,10 @@ namespace RDF
 		///	In case matrix is not allocated by the host the matrix is outdated the moment the same call is called again.
 		/// </summary>
 		[DllImport(libengine, EntryPoint = "GetConceptualFaceMatrix")]
-		public static extern double[] GetConceptualFaceMatrix(Int64 owlInstance, Int64 index, out double matrix);
+		public static extern double[]? GetConceptualFaceMatrix(Int64 owlInstance, Int64 index, out double matrix);
 
 		[DllImport(libengine, EntryPoint = "GetConceptualFaceMatrix")]
-		public static extern double[] GetConceptualFaceMatrix(Int64 owlInstance, Int64 index, [Out] double[] matrix);
+		public static extern double[]? GetConceptualFaceMatrix(Int64 owlInstance, Int64 index, [Out] double[] matrix);
 
 		/// <summary>
 		///		GetConceptualFaceMaterial                               (https://rdf.bg/gkdoc/index.html?topic=GetConceptualFaceMaterial&lang=CS64)
