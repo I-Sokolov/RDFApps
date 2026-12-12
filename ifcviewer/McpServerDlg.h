@@ -39,6 +39,8 @@ private:
 	CButton m_fixed;
 	CEdit m_editPort;
 	CEdit m_editToken;
+	CButton m_btnStartStop;
+	CStatic m_status;
 	CString m_strPort;
 	CString m_strUrl;
 	CString m_strToken;

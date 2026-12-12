@@ -29,6 +29,8 @@ void CMcpServerDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_MCP_PORT, m_strPort);
 	DDX_Text(pDX, IDC_MCP_URL, m_strUrl);
 	DDX_Text(pDX, IDC_MCP_TOKEN, m_strToken);
+	DDX_Control(pDX, IDC_MCP_APPLY, m_btnStartStop);
+	DDX_Control(pDX, IDC_MCP_STATUS, m_status);
 }
 
 
@@ -78,6 +80,8 @@ void CMcpServerDlg::UpdateControls()
 	m_strUrl = server.GetUrl();
 
 	UpdateFixedControls();
+	m_status.SetWindowText(running ? L"RUNNING" : L"STOPPED");
+	m_btnStartStop.SetWindowText(running ? L"Stop" : L"Start");
 	GetDlgItem(IDC_MCP_COPY_URL)->EnableWindow(running);
 	GetDlgItem(IDC_MCP_COPY_TOKEN)->EnableWindow(running);
 
@@ -90,7 +94,6 @@ void CMcpServerDlg::UpdateFixedControls()
 
 	m_editPort.SetReadOnly(!fixed);
 	m_editToken.SetReadOnly(!fixed);
-	GetDlgItem(IDC_MCP_APPLY)->EnableWindow(fixed);
 }
 
 bool CMcpServerDlg::ReadFixedSettings(CMcpServerSettings& settings)
@@ -181,13 +184,28 @@ void CMcpServerDlg::OnClickedFixed()
 
 void CMcpServerDlg::OnClickedApply()
 {
-	CMcpServerSettings settings;
-	if (!ReadFixedSettings(settings)) {
-		return;
+	auto& server = theApp.GetMcpServer();
+	CString error;
+	bool ok = true;
+
+	if (server.IsRunning()) {
+		ok = server.Enable(false, error);
+	}
+	else {
+		if (m_fixed.GetCheck()) {
+			CMcpServerSettings settings;
+			if (!ReadFixedSettings(settings)) {
+				return;
+			}
+			server.SaveSettings(settings);
+		}
+		ok = server.Enable(true, error);
 	}
 
-	theApp.GetMcpServer().SaveSettings(settings);
-	RestartServerIfRunning();
+	if (!ok) {
+		AfxMessageBox(error, MB_ICONSTOP);
+	}
+
 	UpdateControls();
 }
 
