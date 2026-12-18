@@ -86,7 +86,7 @@ bool CMcpServer::Start(const CMcpServerSettings& settings, CString& error)
 	}
 
 	RDF_MCP_EnableToolset("SDAI");
-	auto res = RDF_MCP_HttpStart(RDF_MCP_API_VERSION, &options, &m_server);
+	auto res = RDF_MCP_HttpStart(RDF_MCP_API_VERSION, &options, NULL, &m_server);
 	if (res != RDF_MCP_OK) {
 		m_server = nullptr;
 		error.Format(L"Failed to start MCP server: %s", (LPCWSTR)CString(RDF_MCP_ResultToString(res)));
